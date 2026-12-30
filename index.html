@@ -37,6 +37,10 @@ input:checked+.kutu{background:var(--gri);border-color:var(--gri);color:#fff}
 .f{display:grid;grid-template-columns:1fr auto;gap:2px 12px;align-items:center;padding:10px;border-bottom:1px solid var(--line)}
 .f button{min-height:44px}.d{font-weight:700}.d.islendi{color:var(--ok)}.d.soru{color:var(--bad)}.f .tam{grid-column:1/-1}
 dialog{width:min(100vw,1000px);max-width:100vw;max-height:100dvh;border:0;padding:10px}dialog::backdrop{background:#000b}dialog img{width:100%;display:block;margin-bottom:10px}
+#fl{grid-template-columns:repeat(auto-fill,minmax(96px,1fr))}#fl figure{position:relative;padding:4px}#fl img{aspect-ratio:3/4;object-fit:cover}#fl button{width:100%;margin-top:4px;padding:4px;min-height:44px;font-size:15px}
+#kd{width:100vw;height:100dvh;max-width:none;max-height:none;margin:0;padding:0;background:#000;color:#fff}#kd[open]{display:grid;grid-template-rows:1fr auto}
+#kv{width:100%;height:100%;object-fit:contain;min-height:0}#kb{display:grid;grid-template-columns:1fr auto 1fr;gap:12px;align-items:center;padding:14px 16px calc(14px + env(safe-area-inset-bottom))}
+#kc{width:76px;height:76px;border-radius:50%;background:#fff;border:6px solid var(--or);padding:0}#kc:active{background:var(--or)}#kt{justify-self:end}#ks{font-weight:700}#kv.flas{opacity:.25}
 </style></head><body>
 <header><b>PRODOR</b><span>Üretim Takip</span></header>
 <main>
@@ -48,37 +52,41 @@ dialog{width:min(100vw,1000px);max-width:100vw;max-height:100dvh;border:0;paddin
 </form>
 <div id="ic" hidden>
 <form id="y">
- <h1>Form yükle</h1>
+ <h1>Formları yükle</h1>
  <div id="cek">
   <div id="fl"></div>
-  <div class="iki"><label><input class="gizli" type="file" id="kam" accept="image/*" capture="environment"><span class="btn" style="width:100%;background:var(--or);color:#1c1005" id="kamt">Fotoğraf çek</span></label>
+  <div class="iki"><button type="button" id="ac" style="background:var(--or);color:#1c1005;min-height:64px">Arka arkaya çek</button>
   <label><input class="gizli" type="file" id="gal" accept="image/*" multiple><span class="btn" style="width:100%">Galeriden seç</span></label></div>
-  <p class="soft">Kâğıdın tamamı görünsün, yazılar net olsun. Formun ikinci sayfası varsa onu da ekleyin.</p>
+  <input class="gizli" type="file" id="kam" accept="image/*" capture="environment" tabindex="-1" aria-hidden="true">
+  <p class="soft">Her fotoğraf bir form olsun. Hat, tarih ve vardiya kâğıttan okunur.</p>
  </div>
- <fieldset class="alan"><legend>Formun üstündeki tarih</legend><div class="sec" id="gunler"></div>
-  <div id="bt" hidden style="margin-top:8px"><input type="date" id="tarih" aria-label="Formun tarihi"></div></fieldset>
- <div class="alan"><label class="l" for="hat">Hat</label><select id="hat"><option value="">Hattı seçin</option></select></div>
- <fieldset class="alan"><legend>Vardiya</legend><div class="sec" id="var"></div></fieldset>
  <div class="alan"><label class="l" for="ad">Yükleyen <span class="soft" style="font-weight:400">(isteğe bağlı)</span></label><input id="ad" maxlength="60" autocomplete="name"></div>
- <div class="alan"><button class="ana" id="yb">Formu yükle</button><p id="ym" class="say" role="status"></p></div>
+ <div class="alan"><button class="ana" id="yb" disabled>Hepsini yükle</button><p id="ym" class="say" role="status"></p></div>
 </form>
 <section id="liste"><h2>Yüklenen formlar</h2><p id="lm" class="soft" role="status">Yükleniyor...</p><div id="lk"></div>
  <p style="margin-top:24px"><button class="acik" id="cik">Çıkış yap</button></p></section>
 </div>
 </main>
 <dialog id="dlg"><div id="di"></div><button id="dk">Kapat</button></dialog>
+<dialog id="kd" aria-label="Kamera"><video id="kv" playsinline muted autoplay></video><div id="kb"><span id="ks" role="status">0 form</span><button type="button" id="kc" aria-label="Fotoğraf çek"></button><button type="button" id="kt">Bitti</button></div></dialog>
+<dialog id="dd"><form id="df"><h2>Form bilgileri</h2>
+ <div class="alan"><label class="l" for="tarih">Formun üstündeki tarih</label><input type="date" id="tarih"></div>
+ <div class="alan"><label class="l" for="hat">Hat</label><select id="hat"><option value="">Hattı seçin</option></select></div>
+ <fieldset class="alan"><legend>Vardiya</legend><div class="sec" id="var"></div></fieldset>
+ <p id="dm" class="say bad" role="alert"></p>
+ <div class="alan" style="display:flex;gap:8px"><button style="background:var(--or);color:#1c1005">Kaydet</button><button type="button" id="dv" class="acik">Vazgeç</button></div></form></dialog>
 <script>
 const API='https://czgnzbbpheylzntpbdhd.supabase.co/functions/v1/takip/';
 const HAT=["Ebatlama","Çatkı","Tek Katlı Pres","6 Lı Pres","Soğuk Pres","Kalibre","Bantlama","Cnc Biesse","Cnc Holzher","CNC WD-200","Kol+Kilit","Weining","Kulak Yapıştırma","Profil Sarma","Profil Sarma Eski","Kasa Alıştırma","Pervaz Alıştırma","Paketleme Hazırlık + Kartonlama","Yatar Daire","Çıta İşleri","İzleme","Dopel","Şerit Testere","El İşçiliği 1","El İşçiliği 2","Profil Makinası 23 E","Profil Makinası U 500","Kaplama Alıştırma","Boyahane","Ham Zımpara","Astar Atım","Astar Zımpara","Şılıng Makinası"];
 const $=i=>document.getElementById(i),el=(t,x,c)=>{const e=document.createElement(t);if(x!=null)e.textContent=x;if(c)e.className=c;return e};
 const sakla={al:k=>{try{return localStorage.getItem(k)}catch{return null}},koy(k,v){try{v==null?localStorage.removeItem(k):localStorage.setItem(k,v)}catch{}}};
-let jeton=sakla.al('jeton'),foto=[],kayit=null,kayitlar=[],mesgul=false;
+let jeton=sakla.al('jeton'),foto=[],acilan=null,kayitlar=[],mesgul=false;
 const gun=n=>{const p=new Intl.DateTimeFormat('en-CA',{timeZone:'Europe/Istanbul'}).format(new Date(Date.now()-n*864e5));return p};
 const yaz=(t,o)=>new Intl.DateTimeFormat('tr-TR',{timeZone:'UTC',...o}).format(new Date(t+'T00:00Z'));
 async function iste(yol,o={}){
   let r;try{r=await fetch(API+yol,{...o,headers:{...(o.headers||{}),...(jeton?{Authorization:'Bearer '+jeton}:{})}})}
   catch{throw Error('İnternet bağlantısı yok. Bağlantıyı kontrol edip yeniden deneyin.')}
-  if(!r.ok){const m=(await r.json().catch(()=>({}))).hata||'Bir sorun oldu. Yeniden deneyin.';if(r.status==401&&yol!='giris'){jeton=null;sakla.koy('jeton',null);ekran();$('gm').textContent=m}throw Error(m)}
+  if(!r.ok){const m=(await r.json().catch(()=>({}))).hata||'Bir sorun oldu. Yeniden deneyin.';if(r.status==401&&yol!='giris'){jeton=null;sakla.koy('jeton',null);if($('dd').open)$('dd').close();ekran();$('gm').textContent=m}throw Error(m)}
   return r;
 }
 const post=(y,v)=>iste(y,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(v)}).then(r=>r.json());
@@ -86,55 +94,60 @@ function ekran(){$('g').hidden=!!jeton;$('ic').hidden=!jeton;if(jeton)liste()}
 $('g').onsubmit=async e=>{e.preventDefault();$('gm').textContent='';const b=e.submitter;if(b)b.disabled=true;
   try{jeton=(await post('giris',{sifre:$('s').value})).jeton;sakla.koy('jeton',jeton);$('s').value='';ekran()}catch(x){$('gm').textContent=x.message}finally{if(b)b.disabled=false}};
 $('cik').onclick=()=>{jeton=null;sakla.koy('jeton',null);kayitlar=[];$('lk').replaceChildren();$('gm').textContent='';ekran()};
-// Seçenekler
-const sec=(kap,ad,l)=>$(kap).replaceChildren(...l.map(([v,t,k])=>{const a=el('label'),i=el('input'),s=el('span',t,'kutu');i.type='radio';i.name=ad;i.value=v;i.onchange=degis;if(k)s.append(el('small',k));a.append(i,s);return a}));
-let bugun='';
-function gunleriKur(){if(bugun==gun(0))return;bugun=gun(0);const k={day:'numeric',month:'long'};sec('gunler','gun',[[gun(0),'Bugün',yaz(gun(0),k)],[gun(1),'Dün',yaz(gun(1),k)],['x','Başka gün']]);$('bt').hidden=true;$('tarih').max=gun(0)}
-gunleriKur();document.addEventListener('visibilitychange',()=>{if(!document.hidden){gunleriKur();if(jeton&&!mesgul)liste()}});
-sec('var','vardiya',[['Gündüz','Gündüz'],['2. Vardiya','2. vardiya'],['Mesai','Mesai']]);
-$('var').querySelector('input').checked=true;
-$('hat').append(...HAT.map(h=>new Option(h,h)));$('hat').onchange=$('tarih').onchange=()=>degis();
-$('ad').value=sakla.al('ad')||'';
-const secili=n=>document.querySelector(`input[name=${n}]:checked`)?.value||'';
-const tarih=()=>secili('gun')=='x'?$('tarih').value:secili('gun');
 const mesaj=(t,c='')=>{$('ym').textContent=t;$('ym').className='say '+c};
-function degis(){$('bt').hidden=secili('gun')!='x';kayit=null;
-  const v=kayitlar.find(k=>k.tarih==tarih()&&k.hat==$('hat').value&&k.vardiya==secili('vardiya'));
-  mesaj(v?'Bu tarih, hat ve vardiya için zaten bir form yüklenmiş. Aynı kâğıtsa yeniden yüklemeyin.':'',v?'bad':'')}
+$('var').replaceChildren(...[['Gündüz','Gündüz'],['2. Vardiya','2. vardiya'],['Mesai','Mesai']].map(([v,t])=>{const a=el('label'),i=el('input');i.type='radio';i.name='vardiya';i.value=v;a.append(i,el('span',t,'kutu'));return a}));
+$('hat').append(...HAT.map(h=>new Option(h,h)));$('ad').value=sakla.al('ad')||'';
+document.addEventListener('visibilitychange',()=>{if(document.hidden)kapat();else if(jeton&&!mesgul)liste()});
+addEventListener('beforeunload',e=>{if(foto.length)e.preventDefault()});
 // Fotoğraf: uzun kenar 3000 pikselde tutulur, el yazısı okunur kalır
 async function kucult(f){const b=await createImageBitmap(f,{imageOrientation:'from-image'}),s=Math.min(1,3000/Math.max(b.width,b.height)),c=el('canvas');c.width=Math.round(b.width*s);c.height=Math.round(b.height*s);c.getContext('2d').drawImage(b,0,0,c.width,c.height);b.close?.();return new Promise((r,j)=>c.toBlob(x=>x?r(x):j(Error()),'image/jpeg',.82))}
-for(const i of['kam','gal'])$(i).onchange=async e=>{const l=[...e.target.files];e.target.value='';mesaj('');kayit=null;
-  for(const f of l){if(foto.length>=6){mesaj('Bir forma en çok 6 fotoğraf eklenir.','bad');break}
-    try{const b=await kucult(f);foto.push({b,u:URL.createObjectURL(b)})}catch{mesaj('Bu fotoğraf açılamadı. Fotoğrafı buradan çekmeyi deneyin.','bad')}}
-  fotolar()};
-function fotolar(){$('kamt').textContent=foto.length?'Bir sayfa daha çek':'Fotoğraf çek';
-  $('fl').replaceChildren(...foto.map((f,i)=>{const g=el('figure'),m=el('img'),k=el('button','Kaldır');m.src=f.u;m.alt=(i+1)+'. fotoğraf';k.type='button';k.disabled=mesgul;k.onclick=()=>{URL.revokeObjectURL(f.u);foto.splice(i,1);kayit=null;fotolar()};g.append(m,k);return g}))}
-$('y').onsubmit=async e=>{e.preventDefault();if(mesgul)return;const t=tarih(),h=$('hat').value;
-  if(!foto.length)return mesaj('Önce formun fotoğrafını çekin.','bad');
-  if(!t)return mesaj('Formun üstünde yazan tarihi seçin.','bad');
-  if(!h)return mesaj('Hattı seçin.','bad');
-  kayit??=crypto.randomUUID();const d=new FormData();
-  for(const [k,v] of Object.entries({id:kayit,tarih:t,hat:h,vardiya:secili('vardiya'),yukleyen:$('ad').value}))d.append(k,v);
-  foto.forEach((f,i)=>d.append('foto',f.b,`${i+1}.jpg`));sakla.koy('ad',$('ad').value);
-  mesgul=true;$('yb').disabled=true;$('yb').textContent='Yükleniyor...';mesaj('');fotolar();
-  try{await iste('yukle',{method:'POST',body:d});foto.forEach(f=>URL.revokeObjectURL(f.u));foto=[];kayit=null;$('hat').value='';
-    mesaj(`Yüklendi: ${h}, ${yaz(t,{day:'numeric',month:'long'})}. Sıradaki formu çekebilirsiniz.`,'ok');liste()}
-  catch(x){mesaj(x.message+(jeton?' Fotoğraf duruyor, yeniden basın.':''),'bad')}
-  finally{mesgul=false;$('yb').disabled=false;$('yb').textContent='Formu yükle';fotolar()}};
+async function ekle(f){const b=await kucult(f);foto.push({id:crypto.randomUUID(),b,u:URL.createObjectURL(b)});fotolar()}
+for(const i of['kam','gal'])$(i).onchange=async e=>{const l=[...e.target.files];e.target.value='';mesaj('');let k=0;
+  for(const f of l){try{await ekle(f)}catch{k++}}
+  if(k)mesaj(`${k} fotoğraf açılamadı. Onları kamerayla çekmeyi deneyin.`,'bad')};
+function fotolar(){$('fl').replaceChildren(...foto.map((f,i)=>{const g=el('figure'),m=el('img'),k=el('button','Kaldır');m.src=f.u;m.alt=(i+1)+'. form';k.type='button';k.disabled=mesgul;k.setAttribute('aria-label',(i+1)+'. formu kaldır');k.onclick=()=>{URL.revokeObjectURL(f.u);foto.splice(foto.indexOf(f),1);fotolar()};g.append(m,k);return g}));
+  $('ks').textContent=foto.length+' form';$('yb').disabled=mesgul||!foto.length;if(!mesgul)$('yb').textContent=foto.length?`${foto.length} formu yükle`:'Hepsini yükle'}
+// Kamera açık kalır, her basışta bir form çekilir. Açılamazsa telefonun kendi kamerasına düşer.
+let akis=null,cekiyor=false;
+$('ac').onclick=async()=>{mesaj('');
+  try{akis=await navigator.mediaDevices.getUserMedia({audio:false,video:{facingMode:{ideal:'environment'},width:{ideal:3840},height:{ideal:2160}}})}catch{$('kam').click();return}
+  $('kv').srcObject=akis;$('kd').showModal();$('kv').play().catch(()=>{})};
+function kapat(){akis?.getTracks().forEach(t=>t.stop());akis=null;$('kv').srcObject=null;if($('kd').open)$('kd').close()}
+$('kt').onclick=kapat;$('kd').onclose=kapat;
+async function kare(){const t=akis.getVideoTracks()[0];
+  if(window.ImageCapture)try{return await Promise.race([new ImageCapture(t).takePhoto(),new Promise((_,j)=>setTimeout(j,4000))])}catch{}
+  const v=$('kv'),c=el('canvas');c.width=v.videoWidth;c.height=v.videoHeight;if(!c.width)throw Error();c.getContext('2d').drawImage(v,0,0);return new Promise((r,j)=>c.toBlob(b=>b?r(b):j(Error()),'image/jpeg',.92))}
+$('kc').onclick=async()=>{if(cekiyor||!akis)return;cekiyor=true;$('kc').disabled=true;$('kv').classList.add('flas');setTimeout(()=>$('kv').classList.remove('flas'),120);$('ks').textContent='Çekiliyor...';
+  try{await ekle(await kare());navigator.vibrate?.(40)}catch{$('ks').textContent='Çekilemedi, yeniden basın'}
+  finally{cekiyor=false;$('kc').disabled=false}};
+$('y').onsubmit=async e=>{e.preventDefault();if(mesgul||!foto.length)return;
+  mesgul=true;sakla.koy('ad',$('ad').value);mesaj('');fotolar();const t=foto.length;let n=0,h='';
+  while(foto.length){const f=foto[0];$('yb').textContent=`Yükleniyor: ${n+1} / ${t}`;const d=new FormData();d.append('id',f.id);d.append('yukleyen',$('ad').value);d.append('foto',f.b,'1.jpg');
+    try{await iste('yukle',{method:'POST',body:d})}catch(x){h=x.message;break}
+    URL.revokeObjectURL(f.u);foto.shift();n++;fotolar()}
+  mesgul=false;fotolar();
+  mesaj(h?`${n} form yüklendi, ${foto.length} form kaldı. ${h}`:`${n} form yüklendi.`,h?'bad':'ok');if(jeton)liste()};
 // Liste
 const DUR={bekliyor:'Bekliyor',islendi:"Excel'e işlendi",soru:'Soru var'};
 async function liste(){
   try{kayitlar=await(await iste('liste')).json()}catch(x){$('lm').textContent=x.message;return}
   const w=kayitlar.filter(k=>k.durum=='bekliyor').length;
   $('lm').textContent=kayitlar.length?`${w} form işlenmeyi bekliyor.`:'Henüz form yüklenmedi. İlk formun fotoğrafını yukarıdan çekin.';
-  const g={};for(const k of kayitlar)(g[k.tarih]??=[]).push(k);
-  $('lk').replaceChildren(...Object.keys(g).sort().reverse().flatMap(t=>[el('h3',yaz(t,{day:'numeric',month:'long',weekday:'long'})+`, ${g[t].length} form`,'gun'),...g[t].sort((a,b)=>a.hat.localeCompare(b.hat,'tr')).map(satir)]))}
-function satir(k){const r=el('div',null,'f'),a=el('div'),b=el('div');a.append(el('b',k.hat),el('div',k.vardiya+(k.yukleyen?`, ${k.yukleyen} yükledi`:''),'soft'));
+  const g={};for(const k of kayitlar)(g[k.tarih||'']??=[]).push(k);
+  $('lk').replaceChildren(...Object.keys(g).sort((a,b)=>!a?-1:!b?1:a<b?1:-1).flatMap(t=>[el('h3',(t?yaz(t,{day:'numeric',month:'long',weekday:'long'}):'Tarihi okunacak')+`, ${g[t].length} form`,'gun'),...g[t].sort((a,b)=>(a.hat||'').localeCompare(b.hat||'','tr')||(a.yuklendi_at<b.yuklendi_at?-1:1)).map(satir)]))}
+function satir(k){const r=el('div',null,'f'),a=el('div'),b=el('div');const z=new Date(k.yuklendi_at).toLocaleString('tr-TR',{timeZone:'Europe/Istanbul',day:'numeric',month:'long',hour:'2-digit',minute:'2-digit'});a.append(el('b',k.hat||'Hat okunacak'),el('div',(k.vardiya?k.vardiya+', ':'')+(k.yukleyen?k.yukleyen+' yükledi, ':'yüklendi: ')+z,'soft'));
+  if(k.durum=='bekliyor'||k.durum=='soru'){const f=el('button','Düzelt','acik');f.onclick=()=>duzelt(k);b.append(f)}
   if(!k.foto_silindi_at){const f=el('button','Fotoğraf','acik');f.onclick=()=>goster(k);b.append(f)}
   if(k.durum=='bekliyor'){const s=el('button','Sil','acik');s.onclick=async()=>{if(s.textContent=='Sil'){s.textContent='Silinsin mi?';setTimeout(()=>s.textContent='Sil',4000);return}try{await post('sil',{id:k.id});liste()}catch(x){$('lm').textContent=x.message}};b.append(s)}
-  r.append(a,b,el('div',DUR[k.durum]+(k.soru?': '+k.soru:''),'d tam '+k.durum));return r}
+  r.append(a,b,el('div',(k.durum=='bekliyor'&&!k.hat?'Okunacak':DUR[k.durum])+(ikiz(k)?', aynı form iki kez yüklenmiş olabilir':'')+(k.soru?': '+k.soru:''),'d tam '+k.durum));return r}
+const ikiz=k=>k.hat&&kayitlar.some(x=>x.id!=k.id&&x.tarih==k.tarih&&x.hat==k.hat&&x.vardiya==k.vardiya);
+function duzelt(k){acilan=k;$('tarih').max=gun(0);$('tarih').value=k.tarih||'';if(k.hat&&!HAT.includes(k.hat)&&![...$('hat').options].some(o=>o.value==k.hat))$('hat').append(new Option(k.hat,k.hat));$('hat').value=k.hat||'';
+  for(const i of $('var').querySelectorAll('input'))i.checked=i.value==k.vardiya;$('dm').textContent='';$('dd').showModal()}
+$('dv').onclick=()=>$('dd').close();
+$('df').onsubmit=async e=>{e.preventDefault();const b=e.submitter;if(b)b.disabled=true;
+  try{await post('duzelt',{id:acilan.id,tarih:$('tarih').value,hat:$('hat').value,vardiya:$('var').querySelector(':checked')?.value||''});$('dd').close();liste()}catch(x){$('dm').textContent=x.message}finally{if(b)b.disabled=false}};
 async function goster(k){$('di').replaceChildren(el('p','Fotoğraf açılıyor...'));$('dlg').showModal();
-  try{const l=[];for(let i=0;i<k.fotolar.length;i++){const m=el('img');m.alt=`${k.hat} formu, ${i+1}. fotoğraf`;m.src=URL.createObjectURL(await(await iste(`foto?id=${k.id}&n=${i}`)).blob());l.push(m)}$('di').replaceChildren(...l)}
+  try{const l=[];for(let i=0;i<k.fotolar.length;i++){const m=el('img');m.alt=`${k.hat||'Okunacak'} formu, ${i+1}. fotoğraf`;m.src=URL.createObjectURL(await(await iste(`foto?id=${k.id}&n=${i}`)).blob());l.push(m)}$('di').replaceChildren(...l)}
   catch(x){$('di').replaceChildren(el('p',x.message))}}
 $('dk').onclick=()=>$('dlg').close();$('dlg').onclose=()=>{for(const m of $('di').querySelectorAll('img'))URL.revokeObjectURL(m.src);$('di').replaceChildren()};
 ekran();
