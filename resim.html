@@ -84,7 +84,7 @@ const benim=()=>foto.filter(f=>f.klasor==sec?.yol);
 function ara(){
   const q=duz($('q').value).split(/\s+/).filter(Boolean),l=$('sonuc');
   const kalan=[...new Set(foto.map(f=>f.klasor))].map(ayir);
-  if(!q.length){l.replaceChildren(...kalan.map(satir));$('am').className='say';$('am').textContent=!klasorler.length?'Sipariş listesi henüz gelmedi. Biraz sonra yeniden açın.':kalan.length?'Bu siparişlerde aktarılmamış resim var:':'';return}
+  if(!q.length){l.replaceChildren(...kalan.map(satir));$('am').className='say';$('am').textContent=!klasorler.length?'Sipariş listesi henüz gelmedi. Gelince burada kendiliğinden açılır.':kalan.length?'Bu siparişlerde aktarılmamış resim var:':'';return}
   const b=klasorler.filter(k=>q.every(x=>k.ara.includes(x)));
   $('am').className='say'+(b.length?'':' bad');
   $('am').textContent=b.length?(b.length>30?`${b.length} sipariş bulundu, ilk 30 gösteriliyor. Biraz daha yazın.`:`${b.length} sipariş bulundu.`):'Bu numarayla ya da adla sipariş klasörü yok.';
@@ -144,9 +144,11 @@ $('yb').onclick=async()=>{const l=benim();if(mesgul||!l.length)return;
   mesgul=false;$('geri').disabled=false;ciz();
   mesaj(h?`${n} dosya gönderildi, ${l.length-n} dosya kaldı. ${h}`:`${n} dosya gönderildi. Birkaç dakika içinde sipariş klasöründe olur.`,h?'bad':'ok');durumAl()};
 (async()=>{
-  foto=(await islem('readonly',s=>s.getAll())||[]).sort((a,b)=>a.zaman<b.zaman?-1:1);
+  foto=(await islem('readonly',s=>s.getAll())||[]).sort((a,b)=>a.zaman<b.zaman?-1:1);listeAl()})();
+// Liste boşsa ya da internet yoksa kendiliğinden yeniden dener
+async function listeAl(){
   try{const a=await iste('klasorler');klasorler=a.klasorler.map(k=>{const x=ayir(k),d=duz(x.ad);x.ara=d+' '+d.replace(/[^\p{L}\p{N}]/gu,'');return x})
-    .sort((a,b)=>a.yol.includes('TAMAMLANAN')-b.yol.includes('TAMAMLANAN')||a.ad.localeCompare(b.ad,'tr'));ara()}
+    .sort((a,b)=>a.yol.includes('TAMAMLANAN')-b.yol.includes('TAMAMLANAN')||a.ad.localeCompare(b.ad,'tr'));if(!sec)ara()}
   catch(x){$('am').textContent=x.message;$('am').className='say bad'}
-})();
+  if(!klasorler.length)setTimeout(listeAl,15000)}
 </script></body></html>
