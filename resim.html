@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="tr"><head><meta charset="utf-8">
-<title>Kalite kontrol resimleri, PRODOR</title>
+<title>Kalite kontrol, PRODOR Üretim Saha</title>
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="robots" content="noindex,nofollow">
 <meta name="theme-color" content="#3a3a3a">
@@ -41,7 +41,7 @@ button:disabled{opacity:.5}
 <header><b>PRODOR</b><a href="./">Ana menü</a></header>
 <main>
 <section id="ara">
- <h1>Kalite kontrol resimleri</h1>
+ <h1>Kalite kontrol</h1>
  <label class="l" for="q">Sipariş numarası ya da proje adı</label>
  <input id="q" type="search" autocomplete="off" enterkeyhint="search" placeholder="Örneğin 9086">
  <p id="am" class="say" role="status">Siparişler yükleniyor...</p>
@@ -97,9 +97,9 @@ const mesaj=(t,c='')=>{$('ym').textContent=t;$('ym').className='say '+c};
 $('ad').value=sakla.al('ad')||'';$('ad').onchange=()=>sakla.koy('ad',$('ad').value);
 
 function bolumler(){$('bl').replaceChildren(...Object.entries(TUR).map(([t,ad])=>{
-  const s=el('section',null,'bol'),i=el('div',null,'iki'),c=el('button',ad+' çek','or'),g=el('label'),f=el('input',null,'gizli'),d=el('p',null,'soft'),l=el('div',null,'fl');
+  const s=el('section',null,'bol'),i=el('div',null,'iki'),c=el('button',ad+' resmi çek','or'),g=el('label'),f=el('input',null,'gizli'),d=el('p',null,'soft'),l=el('div',null,'fl');
   d.id='d-'+t;l.id='l-'+t;c.type='button';c.onclick=()=>kamera(t);f.type='file';f.accept=t=='kurulum'?'image/*,video/*':'image/*';f.multiple=true;f.setAttribute('aria-label',ad+' resimlerini galeriden seç');f.onchange=e=>dosyalar(e,t);
-  g.append(f,el('span','Galeriden seç','btn'));i.append(c,g);if(t=='kurulum'){const v=el('button','Kurulum videosu çek','or');v.type='button';v.style.gridColumn='1/-1';v.onclick=()=>{cekTur=t;$('vid').click()};i.append(v)}s.append(el('h2',ad+' resimleri'),d,l,i);return s}))}
+  g.append(f,el('span','Galeriden seç','btn'));i.append(c,g);if(t=='kurulum'){const v=el('button','Kurulum videosu çek','or');v.type='button';v.style.gridColumn='1/-1';v.onclick=()=>{cekTur=t;$('vid').click()};i.append(v)}s.append(el('h2',t=='kurulum'?'Kurulum görselleri':ad+' resimleri'),d,l,i);return s}))}
 function ciz(){const b=benim();
   for(const t in TUR){const l=$('l-'+t);if(!l)return;
     l.replaceChildren(...b.filter(f=>f.tur==t).map((f,i)=>{const g=el('figure'),m=el(f.uz?'video':'img'),k=el('button','Kaldır');if(f.uz){m.muted=m.playsInline=true;m.preload='metadata'}f.u??=URL.createObjectURL(f.b);m.src=f.u;const ad=`${TUR[t]} ${i+1}. ${f.uz?'video':'resim'}`;f.uz?m.setAttribute('aria-label',ad):m.alt=ad;k.type='button';k.disabled=mesgul;k.setAttribute('aria-label',ad+' kaldır');k.onclick=()=>{cikar(f);ciz()};g.append(m,k);return g}));
