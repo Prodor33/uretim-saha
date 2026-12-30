@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="tr"><head><meta charset="utf-8">
+<title>Kalite kontrol resimleri, PRODOR</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<meta name="theme-color" content="#3a3a3a">
+<link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="ikon-192.png"><link rel="apple-touch-icon" href="ikon-192.png">
+<style>
+:root{--or:#f58220;--gri:#3a3a3a;--ink:#262626;--soft:#5b5b5b;--line:#c9c9c4;--plane:#ecece8;--ok:#1f6b34;--bad:#a52a14}
+*{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
+body{margin:0;background:#fff;color:var(--ink);font:17px/1.45 "Segoe UI",Roboto,system-ui,sans-serif}
+header{background:var(--gri);color:#fff;border-bottom:5px solid var(--or);padding:calc(12px + env(safe-area-inset-top)) 16px 12px;display:flex;justify-content:space-between;align-items:center;gap:12px}
+header b{font-size:22px;font-weight:800}header a{color:#fff;font-weight:700;min-height:44px;display:inline-flex;align-items:center}
+main{max-width:640px;margin:auto;padding:20px 16px 140px}
+h1{font-size:26px;line-height:1.15;margin:0 0 14px;overflow-wrap:anywhere}h2{font-size:21px;margin:0}
+p{margin:0}.soft{color:var(--soft)}
+label.l{display:block;font-weight:700;margin:0 0 6px}
+input{font:inherit;width:100%;min-height:52px;padding:10px 12px;color:var(--ink);background:#fff;border:2px solid var(--line);border-radius:6px}
+button,.btn{font:inherit;font-weight:700;min-height:48px;padding:10px 18px;border:0;border-radius:6px;background:var(--gri);color:#fff;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;text-align:center}
+.or,.ana{background:var(--or);color:#1c1005}.ana{width:100%;min-height:60px;font-size:20px}
+.acik{background:none;color:var(--ink);text-decoration:underline;padding-inline:0}
+button:disabled{opacity:.5}
+:focus-visible,input:focus-visible+.btn{outline:3px solid #1457a8;outline-offset:2px}
+.gizli{position:absolute;opacity:0;width:1px;height:1px;min-height:0;padding:0}
+#sonuc{margin-top:14px;border-top:1px solid var(--line)}
+#sonuc button{width:100%;display:block;text-align:left;background:none;color:var(--ink);border-bottom:1px solid var(--line);border-radius:0;padding:12px 4px;overflow-wrap:anywhere}
+#sonuc small{display:block;font-weight:400;font-size:15px;color:var(--soft)}
+.bol{background:var(--plane);padding:14px;margin-top:16px}
+.bol .iki{display:grid;grid-template-columns:3fr 2fr;gap:8px;margin-top:10px}.bol .iki .btn,.bol .iki button{width:100%;min-height:60px}
+.fl{display:grid;grid-template-columns:repeat(auto-fill,minmax(92px,1fr));gap:10px}.fl:not(:empty){margin-top:12px}
+.fl figure{margin:0;background:#fff;padding:4px}.fl img{width:100%;display:block;aspect-ratio:3/4;object-fit:cover}
+.fl button{width:100%;margin-top:4px;padding:4px;min-height:44px;font-size:15px}
+.say{margin-top:12px;font-weight:600}.ok{color:var(--ok)}.bad{color:var(--bad)}
+#alt{position:fixed;inset:auto 0 0;background:#fff;border-top:1px solid var(--line);padding:10px 16px calc(10px + env(safe-area-inset-bottom))}#alt>div{max-width:608px;margin:auto}#alt .say{margin:0 0 8px}
+#kd{width:100vw;height:100dvh;max-width:none;max-height:none;margin:0;padding:0;border:0;background:#000;color:#fff}#kd[open]{display:grid;grid-template-rows:auto 1fr auto}
+#kn{padding:calc(10px + env(safe-area-inset-top)) 16px 10px;font-weight:700}
+#kv{width:100%;height:100%;object-fit:contain;min-height:0}#kv.flas{opacity:.25}
+#kb{display:grid;grid-template-columns:1fr auto 1fr;gap:12px;align-items:center;padding:14px 16px calc(14px + env(safe-area-inset-bottom))}
+#kc{width:76px;height:76px;border-radius:50%;background:#fff;border:6px solid var(--or);padding:0}#kc:active{background:var(--or)}#kt{justify-self:end}#ks{font-weight:700}
+</style></head><body>
+<header><b>PRODOR</b><a href="./">Ana menü</a></header>
+<main>
+<section id="ara">
+ <h1>Kalite kontrol resimleri</h1>
+ <label class="l" for="q">Sipariş numarası ya da proje adı</label>
+ <input id="q" type="search" autocomplete="off" enterkeyhint="search" placeholder="Örneğin 9086">
+ <p id="am" class="say" role="status">Siparişler yükleniyor...</p>
+ <div id="sonuc"></div>
+</section>
+<section id="sip" hidden>
+ <button class="acik" id="geri">Başka sipariş seç</button>
+ <h1 id="sad"></h1>
+ <p id="sm" class="soft" role="status"></p>
+ <div id="bl"></div>
+ <div style="margin-top:22px"><label class="l" for="ad">Yükleyen <span class="soft" style="font-weight:400">(isteğe bağlı)</span></label><input id="ad" maxlength="60" autocomplete="name"></div>
+</section>
+</main>
+<div id="alt" hidden><div><p id="ym" class="say" role="status"></p><button class="ana" id="yb">Aktar</button></div></div>
+<input class="gizli" type="file" id="kam" accept="image/*" capture="environment" tabindex="-1" aria-hidden="true">
+<dialog id="kd" aria-label="Kamera"><div id="kn"></div><video id="kv" playsinline muted autoplay></video><div id="kb"><span id="ks" role="status"></span><button type="button" id="kc" aria-label="Resim çek"></button><button type="button" id="kt">Bitti</button></div></dialog>
+<script>
+const API='https://czgnzbbpheylzntpbdhd.supabase.co/functions/v1/resim/';
+const TUR={aksesuar:'Aksesuar kontrol',paketleme:'Paketleme',yukleme:'Yükleme'};
+const $=i=>document.getElementById(i),el=(t,x,c)=>{const e=document.createElement(t);if(x!=null)e.textContent=x;if(c)e.className=c;return e};
+const sakla={al:k=>{try{return localStorage.getItem(k)}catch{return null}},koy(k,v){try{v==null?localStorage.removeItem(k):localStorage.setItem(k,v)}catch{}}};
+const jeton=sakla.al('jeton');if(!jeton)location.replace('./#resim');
+const ayir=k=>{const p=k.split('/');return{yol:k,ad:p[2],alt:(p[1]=='PROJE'?'Proje':'Perakende')+(p[0].includes('TAMAMLANAN')?', tamamlanan sipariş':'')}};
+const duz=s=>s.toLocaleUpperCase('tr').normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[ıİ]/g,'I');
+let klasorler=[],sec=null,foto=[],mesgul=false,cekTur=null,durum=[],sira=0;
+async function iste(yol,o={}){
+  let r;try{r=await fetch(API+yol,{...o,headers:{Authorization:'Bearer '+jeton}})}
+  catch{throw Error('İnternet bağlantısı yok. Bağlantıyı kontrol edip yeniden deneyin.')}
+  if(!r.ok){const m=(await r.json().catch(()=>({}))).hata||'Bir sorun oldu. Yeniden deneyin.';if(r.status==401){sakla.koy('jeton',null);location.replace('./#resim')}throw Error(m)}
+  return r.json();
+}
+// Aktarılmamış resimler telefonda saklanır: sayfa kapansa da kaybolmaz
+const depo=new Promise(r=>{try{const a=indexedDB.open('prodor-resim',1);a.onupgradeneeded=()=>a.result.createObjectStore('foto',{keyPath:'id'});a.onsuccess=()=>r(a.result);a.onerror=()=>r(null)}catch{r(null)}});
+const islem=async(m,f)=>{const d=await depo;if(!d)return null;return new Promise(r=>{try{const q=f(d.transaction('foto',m).objectStore('foto'));q.onsuccess=()=>r(q.result);q.onerror=()=>r(null)}catch{r(null)}})};
+const kaydet=f=>islem('readwrite',s=>s.put({id:f.id,b:f.b,klasor:f.klasor,tur:f.tur,zaman:f.zaman}));
+const unut=f=>islem('readwrite',s=>s.delete(f.id));
+const benim=()=>foto.filter(f=>f.klasor==sec?.yol);
+
+function ara(){
+  const q=duz($('q').value).split(/\s+/).filter(Boolean),l=$('sonuc');
+  const kalan=[...new Set(foto.map(f=>f.klasor))].map(ayir);
+  if(!q.length){l.replaceChildren(...kalan.map(satir));$('am').className='say';$('am').textContent=!klasorler.length?'Sipariş listesi henüz gelmedi. Biraz sonra yeniden açın.':kalan.length?'Bu siparişlerde aktarılmamış resim var:':'';return}
+  const b=klasorler.filter(k=>q.every(x=>k.ara.includes(x)));
+  $('am').className='say'+(b.length?'':' bad');
+  $('am').textContent=b.length?(b.length>30?`${b.length} sipariş bulundu, ilk 30 gösteriliyor. Biraz daha yazın.`:`${b.length} sipariş bulundu.`):'Bu numarayla ya da adla sipariş klasörü yok.';
+  l.replaceChildren(...b.slice(0,30).map(satir))}
+function satir(k){const n=foto.filter(f=>f.klasor==k.yol).length,b=el('button',k.ad);b.append(el('small',k.alt+(n?`, ${n} resim aktarılmayı bekliyor`:'')));b.onclick=()=>ac(k);return b}
+$('q').oninput=ara;
+function ac(k){sec=k;durum=[];$('ara').hidden=true;$('sip').hidden=$('alt').hidden=false;$('sad').textContent=k.ad;$('sm').textContent=k.alt;mesaj('');bolumler();ciz();scrollTo(0,0);durumAl()}
+$('geri').onclick=()=>{if(mesgul)return;sec=null;$('sip').hidden=$('alt').hidden=true;$('ara').hidden=false;ara()};
+const mesaj=(t,c='')=>{$('ym').textContent=t;$('ym').className='say '+c};
+$('ad').value=sakla.al('ad')||'';$('ad').onchange=()=>sakla.koy('ad',$('ad').value);
+
+function bolumler(){$('bl').replaceChildren(...Object.entries(TUR).map(([t,ad])=>{
+  const s=el('section',null,'bol'),i=el('div',null,'iki'),c=el('button',ad+' çek','or'),g=el('label'),f=el('input',null,'gizli'),d=el('p',null,'soft'),l=el('div',null,'fl');
+  d.id='d-'+t;l.id='l-'+t;c.type='button';c.onclick=()=>kamera(t);f.type='file';f.accept='image/*';f.multiple=true;f.setAttribute('aria-label',ad+' resimlerini galeriden seç');f.onchange=e=>dosyalar(e,t);
+  g.append(f,el('span','Galeriden seç','btn'));i.append(c,g);s.append(el('h2',ad+' resimleri'),d,l,i);return s}))}
+function ciz(){const b=benim();
+  for(const t in TUR){const l=$('l-'+t);if(!l)return;
+    l.replaceChildren(...b.filter(f=>f.tur==t).map((f,i)=>{const g=el('figure'),m=el('img'),k=el('button','Kaldır');f.u??=URL.createObjectURL(f.b);m.src=f.u;m.alt=`${TUR[t]} ${i+1}. resim`;k.type='button';k.disabled=mesgul;k.setAttribute('aria-label',m.alt+' kaldır');k.onclick=()=>{cikar(f);ciz()};g.append(m,k);return g}));
+    const d=durum.filter(x=>x.tur==t),v=d.filter(x=>x.aktarildi_at).length,h=d.filter(x=>!x.aktarildi_at&&x.hata),w=d.length-v-h.length,p=$('d-'+t);
+    p.textContent=[v&&`${v} resim klasörde`,w&&`${w} resim klasöre konuyor`,h.length&&`${h.length} resim konamadı (${h[0].hata})`].filter(Boolean).join(', ');p.className=h.length?'bad':'soft'}
+  $('yb').disabled=mesgul||!b.length;if(!mesgul)$('yb').textContent=b.length?`${b.length} resmi aktar`:'Aktar';
+  $('ks').textContent=b.filter(f=>f.tur==cekTur).length+' resim'}
+function cikar(f){if(f.u)URL.revokeObjectURL(f.u);const i=foto.indexOf(f);if(i>=0)foto.splice(i,1);return unut(f)}
+async function durumAl(){const k=sec,n=++sira;if(!k)return;
+  try{const d=await iste('durum?ad='+encodeURIComponent(k.ad));if(sec!=k||n!=sira)return;durum=d;ciz();
+    if(d.some(x=>!x.aktarildi_at))setTimeout(()=>{if(sec==k&&n==sira&&!document.hidden)durumAl()},20000)}catch{}}
+document.addEventListener('visibilitychange',()=>{if(document.hidden)kapat();else if(sec&&!mesgul)durumAl()});
+
+async function kucult(f){const b=await createImageBitmap(f,{imageOrientation:'from-image'}),s=Math.min(1,3000/Math.max(b.width,b.height)),c=el('canvas');c.width=Math.round(b.width*s);c.height=Math.round(b.height*s);c.getContext('2d').drawImage(b,0,0,c.width,c.height);b.close?.();return new Promise((r,j)=>c.toBlob(x=>x?r(x):j(Error()),'image/jpeg',.82))}
+async function ekle(f,t,klasor){const x={id:crypto.randomUUID(),b:await kucult(f),klasor,tur:t,zaman:new Date(f.lastModified||Date.now()).toISOString()};foto.push(x);await kaydet(x);ciz()}
+async function dosyalar(e,t){const l=[...e.target.files],k=sec.yol;e.target.value='';mesaj('');let n=0;for(const f of l){try{await ekle(f,t,k)}catch{n++}}
+  if(n)mesaj(`${n} resim açılamadı. Onları kamerayla çekmeyi deneyin.`,'bad')}
+$('kam').onchange=e=>dosyalar(e,cekTur);
+// Kamera açık kalır, her basışta bir resim çekilir. Açılamazsa telefonun kendi kamerasına düşer.
+let akis=null,cekiyor=false;
+async function kamera(t){cekTur=t;mesaj('');$('kn').textContent=TUR[t]+' resimleri';ciz();
+  try{akis=await navigator.mediaDevices.getUserMedia({audio:false,video:{facingMode:{ideal:'environment'},width:{ideal:3840},height:{ideal:2160}}})}catch{$('kam').click();return}
+  $('kv').srcObject=akis;$('kd').showModal();$('kv').play().catch(()=>{})}
+function kapat(){akis?.getTracks().forEach(t=>t.stop());akis=null;$('kv').srcObject=null;if($('kd').open)$('kd').close()}
+$('kt').onclick=kapat;$('kd').onclose=kapat;
+async function kare(){const t=akis.getVideoTracks()[0];
+  if(window.ImageCapture)try{return await Promise.race([new ImageCapture(t).takePhoto(),new Promise((_,j)=>setTimeout(j,4000))])}catch{}
+  const v=$('kv'),c=el('canvas');c.width=v.videoWidth;c.height=v.videoHeight;if(!c.width)throw Error();c.getContext('2d').drawImage(v,0,0);return new Promise((r,j)=>c.toBlob(b=>b?r(b):j(Error()),'image/jpeg',.92))}
+$('kc').onclick=async()=>{if(cekiyor||!akis)return;cekiyor=true;$('kc').disabled=true;$('kv').classList.add('flas');setTimeout(()=>$('kv').classList.remove('flas'),120);$('ks').textContent='Çekiliyor...';
+  try{await ekle(await kare(),cekTur,sec.yol);navigator.vibrate?.(40)}catch{$('ks').textContent='Çekilemedi, yeniden basın'}
+  finally{cekiyor=false;$('kc').disabled=false}};
+
+$('yb').onclick=async()=>{const l=benim();if(mesgul||!l.length)return;
+  mesgul=true;$('geri').disabled=true;mesaj('');ciz();let n=0,h='';
+  for(const f of l){$('yb').textContent=`Aktarılıyor: ${n+1} / ${l.length}`;const d=new FormData();d.append('id',f.id);d.append('klasor',f.klasor);d.append('tur',f.tur);d.append('zaman',f.zaman);d.append('yukleyen',$('ad').value);d.append('foto',f.b,'1.jpg');
+    try{await iste('yukle',{method:'POST',body:d})}catch(x){h=x.message;break}
+    await cikar(f);n++;ciz()}
+  mesgul=false;$('geri').disabled=false;ciz();
+  mesaj(h?`${n} resim gönderildi, ${l.length-n} resim kaldı. ${h}`:`${n} resim gönderildi. Birkaç dakika içinde sipariş klasöründe olur.`,h?'bad':'ok');durumAl()};
+(async()=>{
+  foto=(await islem('readonly',s=>s.getAll())||[]).sort((a,b)=>a.zaman<b.zaman?-1:1);
+  try{const a=await iste('klasorler');klasorler=a.klasorler.map(k=>{const x=ayir(k),d=duz(x.ad);x.ara=d+' '+d.replace(/[^\p{L}\p{N}]/gu,'');return x})
+    .sort((a,b)=>a.yol.includes('TAMAMLANAN')-b.yol.includes('TAMAMLANAN')||a.ad.localeCompare(b.ad,'tr'));ara()}
+  catch(x){$('am').textContent=x.message;$('am').className='say bad'}
+})();
+</script></body></html>
