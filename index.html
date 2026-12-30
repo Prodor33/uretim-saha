@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="tr"><head><meta charset="utf-8">
+<title>PRODOR Üretim Takip</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<meta name="theme-color" content="#3a3a3a">
+<meta name="apple-mobile-web-app-title" content="PRODOR Üretim">
+<link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="ikon-192.png"><link rel="apple-touch-icon" href="ikon-192.png">
+<style>
+:root{--or:#f58220;--gri:#3a3a3a;--ink:#262626;--soft:#5b5b5b;--line:#c9c9c4;--plane:#ecece8;--ok:#1f6b34;--bad:#a52a14}
+*{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
+body{margin:0;background:#fff;color:var(--ink);font:17px/1.45 "Segoe UI",Roboto,system-ui,sans-serif;padding-bottom:env(safe-area-inset-bottom)}
+header{background:var(--gri);color:#fff;border-bottom:5px solid var(--or);padding:calc(12px + env(safe-area-inset-top)) 16px 12px}
+header b{font-size:22px;font-weight:800}header span{margin-left:8px}
+main{max-width:640px;margin:auto;padding:20px 16px 48px}
+h1{font-size:26px;line-height:1.15;margin:0 0 14px}h2{font-size:21px;margin:0 0 4px}
+p{margin:0}.soft{color:var(--soft)}
+label.l,legend{display:block;font-weight:700;padding:0;margin:0 0 6px}
+fieldset{border:0;padding:0;margin:0}.alan{margin-top:22px}
+input,select{font:inherit;width:100%;min-height:52px;padding:10px 12px;color:var(--ink);background:#fff;border:2px solid var(--line);border-radius:6px}
+button,.btn{font:inherit;font-weight:700;min-height:48px;padding:10px 18px;border:0;border-radius:6px;background:var(--gri);color:#fff;cursor:pointer;display:inline-flex;align-items:center;justify-content:center}
+.ana{width:100%;min-height:60px;font-size:20px;background:var(--or);color:#1c1005}
+.acik{background:none;color:var(--ink);text-decoration:underline;padding-inline:8px}
+button:disabled{opacity:.5}
+:focus-visible,input:focus-visible+.kutu,input:focus-visible+.btn{outline:3px solid #1457a8;outline-offset:2px}
+.sec{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.sec input,.gizli{position:absolute;opacity:0;width:1px;height:1px;min-height:0;padding:0}
+.kutu{display:grid;place-content:center;text-align:center;min-height:60px;padding:6px;border:2px solid var(--line);border-radius:6px;font-weight:700;line-height:1.2;cursor:pointer}
+.kutu small{font-weight:400;font-size:15px}
+input:checked+.kutu{background:var(--gri);border-color:var(--gri);color:#fff}
+#cek{display:grid;gap:10px;background:var(--plane);padding:14px}
+#cek .iki{display:grid;grid-template-columns:3fr 2fr;gap:8px}#cek .btn{min-height:64px;text-align:center}
+#fl{display:grid;gap:12px}#fl figure{margin:0;background:#fff;padding:6px}#fl img{width:100%;display:block}#fl button{margin-top:6px}
+.say{margin-top:12px;font-weight:600}.say.ok{color:var(--ok)}.say.bad{color:var(--bad)}
+#liste{margin-top:44px;border-top:5px solid var(--or);padding-top:18px}
+.gun{font-size:17px;margin:20px 0 0;padding:6px 10px;background:var(--plane)}
+.f{display:grid;grid-template-columns:1fr auto;gap:2px 12px;align-items:center;padding:10px;border-bottom:1px solid var(--line)}
+.f button{min-height:44px}.d{font-weight:700}.d.islendi{color:var(--ok)}.d.soru{color:var(--bad)}.f .tam{grid-column:1/-1}
+dialog{width:min(100vw,1000px);max-width:100vw;max-height:100dvh;border:0;padding:10px}dialog::backdrop{background:#000b}dialog img{width:100%;display:block;margin-bottom:10px}
+</style></head><body>
+<header><b>PRODOR</b><span>Üretim Takip</span></header>
+<main>
+<form id="g" hidden>
+ <h1>Şifreyi girin</h1>
+ <label class="l" for="s">Şifre</label><input id="s" type="password" autocomplete="current-password" autocapitalize="none" required>
+ <p style="margin-top:12px"><button class="ana">Giriş yap</button></p>
+ <p id="gm" class="say bad" role="alert"></p>
+</form>
+<div id="ic" hidden>
+<form id="y">
+ <h1>Form yükle</h1>
+ <div id="cek">
+  <div id="fl"></div>
+  <div class="iki"><label><input class="gizli" type="file" id="kam" accept="image/*" capture="environment"><span class="btn" style="width:100%;background:var(--or);color:#1c1005" id="kamt">Fotoğraf çek</span></label>
+  <label><input class="gizli" type="file" id="gal" accept="image/*" multiple><span class="btn" style="width:100%">Galeriden seç</span></label></div>
+  <p class="soft">Kâğıdın tamamı görünsün, yazılar net olsun. Formun ikinci sayfası varsa onu da ekleyin.</p>
+ </div>
+ <fieldset class="alan"><legend>Formun üstündeki tarih</legend><div class="sec" id="gunler"></div>
+  <div id="bt" hidden style="margin-top:8px"><input type="date" id="tarih" aria-label="Formun tarihi"></div></fieldset>
+ <div class="alan"><label class="l" for="hat">Hat</label><select id="hat"><option value="">Hattı seçin</option></select></div>
+ <fieldset class="alan"><legend>Vardiya</legend><div class="sec" id="var"></div></fieldset>
+ <div class="alan"><label class="l" for="ad">Yükleyen <span class="soft" style="font-weight:400">(isteğe bağlı)</span></label><input id="ad" maxlength="60" autocomplete="name"></div>
+ <div class="alan"><button class="ana" id="yb">Formu yükle</button><p id="ym" class="say" role="status"></p></div>
+</form>
+<section id="liste"><h2>Yüklenen formlar</h2><p id="lm" class="soft" role="status">Yükleniyor...</p><div id="lk"></div>
+ <p style="margin-top:24px"><button class="acik" id="cik">Çıkış yap</button></p></section>
+</div>
+</main>
+<dialog id="dlg"><div id="di"></div><button id="dk">Kapat</button></dialog>
+<script>
+const API='https://czgnzbbpheylzntpbdhd.supabase.co/functions/v1/takip/';
+const HAT=["Ebatlama","Çatkı","Tek Katlı Pres","6 Lı Pres","Soğuk Pres","Kalibre","Bantlama","Cnc Biesse","Cnc Holzher","CNC WD-200","Kol+Kilit","Weining","Kulak Yapıştırma","Profil Sarma","Profil Sarma Eski","Kasa Alıştırma","Pervaz Alıştırma","Paketleme Hazırlık + Kartonlama","Yatar Daire","Çıta İşleri","İzleme","Dopel","Şerit Testere","El İşçiliği 1","El İşçiliği 2","Profil Makinası 23 E","Profil Makinası U 500","Kaplama Alıştırma","Boyahane","Ham Zımpara","Astar Atım","Astar Zımpara","Şılıng Makinası"];
+const $=i=>document.getElementById(i),el=(t,x,c)=>{const e=document.createElement(t);if(x!=null)e.textContent=x;if(c)e.className=c;return e};
+const sakla={al:k=>{try{return localStorage.getItem(k)}catch{return null}},koy(k,v){try{v==null?localStorage.removeItem(k):localStorage.setItem(k,v)}catch{}}};
+let jeton=sakla.al('jeton'),foto=[],kayit=null,kayitlar=[],mesgul=false;
+const gun=n=>{const p=new Intl.DateTimeFormat('en-CA',{timeZone:'Europe/Istanbul'}).format(new Date(Date.now()-n*864e5));return p};
+const yaz=(t,o)=>new Intl.DateTimeFormat('tr-TR',{timeZone:'UTC',...o}).format(new Date(t+'T00:00Z'));
+async function iste(yol,o={}){
+  let r;try{r=await fetch(API+yol,{...o,headers:{...(o.headers||{}),...(jeton?{Authorization:'Bearer '+jeton}:{})}})}
+  catch{throw Error('İnternet bağlantısı yok. Bağlantıyı kontrol edip yeniden deneyin.')}
+  if(!r.ok){const m=(await r.json().catch(()=>({}))).hata||'Bir sorun oldu. Yeniden deneyin.';if(r.status==401&&yol!='giris'){jeton=null;sakla.koy('jeton',null);ekran();$('gm').textContent=m}throw Error(m)}
+  return r;
+}
+const post=(y,v)=>iste(y,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(v)}).then(r=>r.json());
+function ekran(){$('g').hidden=!!jeton;$('ic').hidden=!jeton;if(jeton)liste()}
+$('g').onsubmit=async e=>{e.preventDefault();$('gm').textContent='';const b=e.submitter;if(b)b.disabled=true;
+  try{jeton=(await post('giris',{sifre:$('s').value})).jeton;sakla.koy('jeton',jeton);$('s').value='';ekran()}catch(x){$('gm').textContent=x.message}finally{if(b)b.disabled=false}};
+$('cik').onclick=()=>{jeton=null;sakla.koy('jeton',null);kayitlar=[];$('lk').replaceChildren();$('gm').textContent='';ekran()};
+// Seçenekler
+const sec=(kap,ad,l)=>$(kap).replaceChildren(...l.map(([v,t,k])=>{const a=el('label'),i=el('input'),s=el('span',t,'kutu');i.type='radio';i.name=ad;i.value=v;i.onchange=degis;if(k)s.append(el('small',k));a.append(i,s);return a}));
+let bugun='';
+function gunleriKur(){if(bugun==gun(0))return;bugun=gun(0);const k={day:'numeric',month:'long'};sec('gunler','gun',[[gun(0),'Bugün',yaz(gun(0),k)],[gun(1),'Dün',yaz(gun(1),k)],['x','Başka gün']]);$('bt').hidden=true;$('tarih').max=gun(0)}
+gunleriKur();document.addEventListener('visibilitychange',()=>{if(!document.hidden){gunleriKur();if(jeton&&!mesgul)liste()}});
+sec('var','vardiya',[['Gündüz','Gündüz'],['2. Vardiya','2. vardiya'],['Mesai','Mesai']]);
+$('var').querySelector('input').checked=true;
+$('hat').append(...HAT.map(h=>new Option(h,h)));$('hat').onchange=$('tarih').onchange=()=>degis();
+$('ad').value=sakla.al('ad')||'';
+const secili=n=>document.querySelector(`input[name=${n}]:checked`)?.value||'';
+const tarih=()=>secili('gun')=='x'?$('tarih').value:secili('gun');
+const mesaj=(t,c='')=>{$('ym').textContent=t;$('ym').className='say '+c};
+function degis(){$('bt').hidden=secili('gun')!='x';kayit=null;
+  const v=kayitlar.find(k=>k.tarih==tarih()&&k.hat==$('hat').value&&k.vardiya==secili('vardiya'));
+  mesaj(v?'Bu tarih, hat ve vardiya için zaten bir form yüklenmiş. Aynı kâğıtsa yeniden yüklemeyin.':'',v?'bad':'')}
+// Fotoğraf: uzun kenar 3000 pikselde tutulur, el yazısı okunur kalır
+async function kucult(f){const b=await createImageBitmap(f,{imageOrientation:'from-image'}),s=Math.min(1,3000/Math.max(b.width,b.height)),c=el('canvas');c.width=Math.round(b.width*s);c.height=Math.round(b.height*s);c.getContext('2d').drawImage(b,0,0,c.width,c.height);b.close?.();return new Promise((r,j)=>c.toBlob(x=>x?r(x):j(Error()),'image/jpeg',.82))}
+for(const i of['kam','gal'])$(i).onchange=async e=>{const l=[...e.target.files];e.target.value='';mesaj('');kayit=null;
+  for(const f of l){if(foto.length>=6){mesaj('Bir forma en çok 6 fotoğraf eklenir.','bad');break}
+    try{const b=await kucult(f);foto.push({b,u:URL.createObjectURL(b)})}catch{mesaj('Bu fotoğraf açılamadı. Fotoğrafı buradan çekmeyi deneyin.','bad')}}
+  fotolar()};
+function fotolar(){$('kamt').textContent=foto.length?'Bir sayfa daha çek':'Fotoğraf çek';
+  $('fl').replaceChildren(...foto.map((f,i)=>{const g=el('figure'),m=el('img'),k=el('button','Kaldır');m.src=f.u;m.alt=(i+1)+'. fotoğraf';k.type='button';k.disabled=mesgul;k.onclick=()=>{URL.revokeObjectURL(f.u);foto.splice(i,1);kayit=null;fotolar()};g.append(m,k);return g}))}
+$('y').onsubmit=async e=>{e.preventDefault();if(mesgul)return;const t=tarih(),h=$('hat').value;
+  if(!foto.length)return mesaj('Önce formun fotoğrafını çekin.','bad');
+  if(!t)return mesaj('Formun üstünde yazan tarihi seçin.','bad');
+  if(!h)return mesaj('Hattı seçin.','bad');
+  kayit??=crypto.randomUUID();const d=new FormData();
+  for(const [k,v] of Object.entries({id:kayit,tarih:t,hat:h,vardiya:secili('vardiya'),yukleyen:$('ad').value}))d.append(k,v);
+  foto.forEach((f,i)=>d.append('foto',f.b,`${i+1}.jpg`));sakla.koy('ad',$('ad').value);
+  mesgul=true;$('yb').disabled=true;$('yb').textContent='Yükleniyor...';mesaj('');fotolar();
+  try{await iste('yukle',{method:'POST',body:d});foto.forEach(f=>URL.revokeObjectURL(f.u));foto=[];kayit=null;$('hat').value='';
+    mesaj(`Yüklendi: ${h}, ${yaz(t,{day:'numeric',month:'long'})}. Sıradaki formu çekebilirsiniz.`,'ok');liste()}
+  catch(x){mesaj(x.message+(jeton?' Fotoğraf duruyor, yeniden basın.':''),'bad')}
+  finally{mesgul=false;$('yb').disabled=false;$('yb').textContent='Formu yükle';fotolar()}};
+// Liste
+const DUR={bekliyor:'Bekliyor',islendi:"Excel'e işlendi",soru:'Soru var'};
+async function liste(){
+  try{kayitlar=await(await iste('liste')).json()}catch(x){$('lm').textContent=x.message;return}
+  const w=kayitlar.filter(k=>k.durum=='bekliyor').length;
+  $('lm').textContent=kayitlar.length?`${w} form işlenmeyi bekliyor.`:'Henüz form yüklenmedi. İlk formun fotoğrafını yukarıdan çekin.';
+  const g={};for(const k of kayitlar)(g[k.tarih]??=[]).push(k);
+  $('lk').replaceChildren(...Object.keys(g).sort().reverse().flatMap(t=>[el('h3',yaz(t,{day:'numeric',month:'long',weekday:'long'})+`, ${g[t].length} form`,'gun'),...g[t].sort((a,b)=>a.hat.localeCompare(b.hat,'tr')).map(satir)]))}
+function satir(k){const r=el('div',null,'f'),a=el('div'),b=el('div');a.append(el('b',k.hat),el('div',k.vardiya+(k.yukleyen?`, ${k.yukleyen} yükledi`:''),'soft'));
+  if(!k.foto_silindi_at){const f=el('button','Fotoğraf','acik');f.onclick=()=>goster(k);b.append(f)}
+  if(k.durum=='bekliyor'){const s=el('button','Sil','acik');s.onclick=async()=>{if(s.textContent=='Sil'){s.textContent='Silinsin mi?';setTimeout(()=>s.textContent='Sil',4000);return}try{await post('sil',{id:k.id});liste()}catch(x){$('lm').textContent=x.message}};b.append(s)}
+  r.append(a,b,el('div',DUR[k.durum]+(k.soru?': '+k.soru:''),'d tam '+k.durum));return r}
+async function goster(k){$('di').replaceChildren(el('p','Fotoğraf açılıyor...'));$('dlg').showModal();
+  try{const l=[];for(let i=0;i<k.fotolar.length;i++){const m=el('img');m.alt=`${k.hat} formu, ${i+1}. fotoğraf`;m.src=URL.createObjectURL(await(await iste(`foto?id=${k.id}&n=${i}`)).blob());l.push(m)}$('di').replaceChildren(...l)}
+  catch(x){$('di').replaceChildren(el('p',x.message))}}
+$('dk').onclick=()=>$('dlg').close();$('dlg').onclose=()=>{for(const m of $('di').querySelectorAll('img'))URL.revokeObjectURL(m.src);$('di').replaceChildren()};
+ekran();
+</script></body></html>
