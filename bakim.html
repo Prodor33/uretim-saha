@@ -262,7 +262,7 @@ function makineSec(deger,t='Makine'){const d=el('div',null,'alan'),l=etk(t),s=el
   if(deger&&![...s.options].some(x=>x.value==deger))s.append(new Option(makAd(deger),deger));s.value=deger||'';return ic(d,l,s)}
 const sayiOku=(v,t)=>{v=String(v??'').trim();if(!v)return null;const n=Number(/,/.test(v)?v.replace(/\./g,'').replace(',','.'):/^\d{1,3}(\.\d{3})+$/.test(v)?v.replace(/\./g,''):v);if(!Number.isFinite(n)||n<0)throw Error(`${t} alanına yalnız sayı yazın.`);return n};
 
-const adlar=m=>[...V.kayitlar.filter(x=>x.makine==m),...V.kayitlar].map(x=>x.veri.yapan);
+const adlar=m=>{const op=l=>l.flatMap(x=>(x.operator||'').split(',').map(a=>a.trim()));return[...op(V.makineler.filter(x=>x.kod==m)),...[...V.kayitlar.filter(x=>x.makine==m),...V.kayitlar].map(x=>x.veri.yapan),...op(V.makineler)]};
 const oneriYaz=(d,l)=>d.querySelector('datalist').replaceChildren(...[...new Set(l.filter(Boolean))].slice(0,60).map(v=>{const q=el('option');q.value=v;return q}));
 // Bakım birkaç makineye birden girilir: her satırda makine ve o makinenin bakımını yapan
 function makineSatirlari(ilk,tas,degisti,kaydet){
