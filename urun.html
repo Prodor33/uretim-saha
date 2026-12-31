@@ -140,13 +140,14 @@ async function kisiSec(y){
   const sec=async(k,sifre)=>{p.textContent='';try{await post('sec',{ad:k.ad,sifre});await veriAl();mesajim=null;await gidenAl();git('');bosalt()}catch(x){p.textContent=x.message}};
   for(const k of l){const b=tus(null,()=>{if(!k.sifreli)return sec(k);const f=el('form',null,'kutum'),i=el('input');i.type='password';i.autocomplete='current-password';i.required=true;i.id='ks';const e=el('label',k.ad+' için şifre','l');e.htmlFor='ks';const t=el('button','Giriş yap','or');t.style.marginTop='10px';ic(f,e,i,t);f.onsubmit=z=>{z.preventDefault();sec(k,i.value)};d.querySelector('form')?.remove();b.after(f);i.focus()},'sat');ic(b,el('b',k.ad),el('span',k.bolum,'soft'));d.append(b)}
 }
+const urunAd=k=>(k.adet>1?k.adet+' adet ':'')+k.parca;
 const NO=k=>'Ü-'+String(k.no).padStart(4,'0');
 const toplam=k=>dakika(k.acildi_at,k.teslim_at||Date.now()),onaySure=k=>k.gonderildi_at?dakika(k.acildi_at,k.gonderildi_at):null,tamirSure=k=>k.kime_at&&k.teslim_at?dakika(k.kime_at,k.teslim_at):null;
 const ozetYaz=k=>k.aciklama||(k.hareketler.some(h=>h.tur=='ac'&&h.dosyalar.length)?'Açıklama eklerde':'');
 function durumYaz(k){return k.durum=='teslim'?`Teslim edildi, ${sure(toplam(k))} arızada kaldı`:k.durum=='tamirde'?`${k.islem}: ${k.kime}${k.alindi_at?', teslim aldı':', teslim almadı'}`:'Üretim sorumlusunun onayını bekliyor'}
 function kart(k,dugme){
   const c=el('div',null,'is'+(dugme?' acele':''));
-  return ic(c,el('b',k.parca+', '+k.proje),ozetYaz(k)&&el('span',ozetYaz(k)),el('span',`${k.acan}${k.acan_bolum?' ('+k.acan_bolum+')':''}, ${zamanYaz(k.acildi_at)}`,'soft'),
+  return ic(c,el('b',urunAd(k)+', '+k.proje),ozetYaz(k)&&el('span',ozetYaz(k)),el('span',`${k.acan}${k.acan_bolum?' ('+k.acan_bolum+')':''}, ${zamanYaz(k.acildi_at)}`,'soft'),
     el('span',durumYaz(k),'kal '+(k.durum=='teslim'?'ok':'')),k.durum!='teslim'&&canli(k),bag(dugme||'Kaydı aç','#k/'+k.id,dugme?'btn or':'btn'))}
 function canli(k){const s=el('span',null,'kal bad'),y=()=>s.textContent=`${sure(toplam(k))} arızada`;y();const z=setInterval(y,30000);temizlik.push(()=>clearInterval(z));return s}
 function grup(ad,l,bos,dugme){const g=el('section',null,'grup');return ic(g,el('h2',ad+(l.length?` (${l.length})`:'')),...(l.length?l.map(k=>kart(k,dugme)):[el('p',bos,'soft')]))}
@@ -166,7 +167,7 @@ function anaEkran(y){
 /* ---- Bir adımın formu: kayıt açma, gönderme, teslim alma, teslim etme, not ---- */
 async function adimForm({anahtar,tur,kayit,baslik,alanlar,oku,dugme,ipucu,sonuc}){
   const tas=await getir('taslak',anahtar)||{id:anahtar,adim:crypto.randomUUID(),kayit:kayit||crypto.randomUUID(),alan:{},dosyalar:[]},dosya=tas.dosyalar,f=el('form'),p=uyar('','bad'),b=el('button',dugme,'ana');f.noValidate=true;
-  if(Object.values(tas.alan).some(Boolean)||dosya.length){const u=el('div',null,'kutum');u.style.marginTop='14px';f.append(ic(u,el('p','Yarım kalan kaydınız geri geldi.'),tus('Temizle, baştan başla',async()=>{bitti=true;await kaldir('taslak',anahtar);ciz()},'acik')))}
+  if(Object.entries(tas.alan).some(([a,x])=>x&&!(a=='adet'&&x=='1'))||dosya.length){const u=el('div',null,'kutum');u.style.marginTop='14px';f.append(ic(u,el('p','Yarım kalan kaydınız geri geldi.'),tus('Temizle, baştan başla',async()=>{bitti=true;await kaldir('taslak',anahtar);ciz()},'acik')))}
   let zam,bitti=false;const taslak=()=>{clearTimeout(zam);zam=null;if(bitti)return;tas.alan=Object.fromEntries(new FormData(f));return koy('taslak',tas)};
   const ek=ekler(dosya,taslak,ipucu),sn=el('div',null,'alan');ic(f,...alanlar,ek,ic(sn,b,p));
   for(const[a,d]of Object.entries(tas.alan)){const e=f.elements[a];if(e&&typeof d=='string')e.value=d}f.tazele=()=>{for(const a of alanlar)a.tazele?.()};f.tazele();
@@ -201,21 +202,21 @@ function projeSec(secildi){
 async function yeniEkran(y){
   const t=gir('tarih','Tarih ve saat',{tip:'datetime-local',not:'Projeyi seçince kendiliğinden gelir. Gerekirse düzeltin.'}),ti=t.querySelector('input'),pr=projeSec(()=>{ti.value=simdi()});
   const f=await adimForm({anahtar:'ac',tur:'ac',dugme:'Arıza kaydı oluştur',sonuc:'Arıza kaydı oluşturuldu, üretim sorumlusunun onayına düştü.',baslik:g=>g.parca+', '+g.proje,
-    alanlar:[pr,t,digerli('parca','Arızalı ürün',PARCALAR),gir('aciklama','Açıklama',{uzun:1})],
-    oku:(g,d)=>{ister(g.proje,'Projeyi seçin.');ister(g.tarih,'Tarih ve saati girin.');const parca=digerOku(g,'parca');ister(parca,g.parca?'Arızalı ürünü yazın.':'Arızalı ürünü seçin: kasa, pervaz, kanat.');ister(g.aciklama||d.length,'Arızayı yazın, söyleyin ya da resmini çekin.');return{proje:g.proje,tarih:iso(g.tarih),parca,aciklama:g.aciklama}}});
+    alanlar:[pr,t,digerli('parca','Arızalı ürün',PARCALAR),gir('adet','Kaç adet',{sayi:1,deger:1}),gir('aciklama','Açıklama',{uzun:1})],
+    oku:(g,d)=>{ister(g.proje,'Projeyi seçin.');ister(g.tarih,'Tarih ve saati girin.');const parca=digerOku(g,'parca');ister(parca,g.parca?'Arızalı ürünü yazın.':'Arızalı ürünü seçin: kasa, pervaz, kanat.');const adet=Number(g.adet);ister(Number.isInteger(adet)&&adet>0&&adet<10000,'Kaç adet ürünün arızalı olduğunu sayıyla yazın.');ister(g.aciklama||d.length,'Arızayı yazın, söyleyin ya da resmini çekin.');return{proje:g.proje,tarih:iso(g.tarih),parca,adet,aciklama:g.aciklama}}});
   f.className='dar';y.push(el('h1','Arızalı ürün kaydet'),f)}
 
 const ADIM={ac:'Arıza açıldı',gonder:'Bölüme gönderildi',al:'Ürün teslim alındı',teslim:'İşlem bitti, teslim edildi',not:'Not eklendi'};
 async function detay(y,k){
   if(mesajim){const p=uyar(...mesajim);p.style.margin='0 0 14px';y.push(p);mesajim=null}
   const ben=V.kisi,sol=el('div'),sag=el('div'),t=el('dl'),e=(a,b)=>b&&t.append(ic(el('div'),el('dt',a),el('dd',b)));
-  y.push(el('h1',`${k.parca}, ${k.proje}`));const w=el('p',durumYaz(k),'kal '+(k.durum=='teslim'?'ok':''));sol.append(w);if(k.durum!='teslim')sol.append(ic(el('p'),canli(k)));
+  y.push(el('h1',`${urunAd(k)}, ${k.proje}`));const w=el('p',durumYaz(k),'kal '+(k.durum=='teslim'?'ok':''));sol.append(w);if(k.durum!='teslim')sol.append(ic(el('p'),canli(k)));
   t.style.margin='14px 0 0';e('Kayıt no',NO(k));e('Arıza',k.aciklama);e('Açan',k.acan+(k.acan_bolum?', '+k.acan_bolum:''));e('Yapılacak işlem',k.islem);e('Gönderildiği bölüm',k.kime&&k.kime+(k.kime_bolum?', '+k.kime_bolum:''));
   if(k.gonderildi_at)e('Onay bekledi',sureTam(onaySure(k)));if(k.teslim_at){e('Bölümde kaldı',sureTam(tamirSure(k)));e('Toplam arızada kaldı',sureTam(toplam(k)))}
   const ol=el('ol',null,'yol');sol.append(t,el('h2','Geçmiş'),ol);
   for(const h of [...k.hareketler].sort((a,b)=>new Date(a.zaman)-new Date(b.zaman))){const li=el('li',null,h.tur);
     ic(li,el('b',ADIM[h.tur]),el('span',`${h.kisi}, ${zamanYaz(h.zaman)}`,'soft'),h.tur=='gonder'&&el('p',`${h.islem}, ${h.kime}`),h.aciklama&&el("p",h.aciklama),h.dosyalar.length?resimler(h):null);ol.append(li)}
-  const form=async(ad,o,acik)=>{const p=el(acik?'section':'details',null,acik?'panel':''),f=await adimForm({anahtar:o.tur+'-'+k.id,kayit:k.id,baslik:()=>`${k.parca}, ${k.proje}`,...o});if(!acik)p.style.marginTop='18px';ic(p,acik?el('h2',ad):ic(el('summary'),el('b',ad)),f);sag.append(p)};
+  const form=async(ad,o,acik)=>{const p=el(acik?'section':'details',null,acik?'panel':''),f=await adimForm({anahtar:o.tur+'-'+k.id,kayit:k.id,baslik:()=>`${urunAd(k)}, ${k.proje}`,...o});if(!acik)p.style.marginTop='18px';ic(p,acik?el('h2',ad):ic(el('summary'),el('b',ad)),f);sag.append(p)};
   if(ben.rol=='onay'){const kim=secim('kime','Gideceği bölüm sorumlusu',V.kisiler.map(x=>[x.ad,x.ad]));for(const i of kim.querySelectorAll('input'))i.nextSibling.append(el('small',V.kisiler.find(x=>x.ad==i.value).bolum));
     await form(k.durum=='onayda'?'Onayla ve bölüme gönder':k.durum=='teslim'?'Düzelmediyse yeniden bölüme gönder':'Başka bölüme gönder',{tur:'gonder',dugme:'Gönder',sonuc:'Bölüm sorumlusuna gönderildi.',alanlar:[digerli('islem','Yapılacak işlem',ISLEMLER),kim,gir('aciklama','Açıklama',{uzun:1,ist:1})],
       oku:g=>{const islem=digerOku(g,'islem');ister(islem,g.islem?'Yapılacak işlemi yazın.':'Yapılacak işlemi seçin.');ister(g.kime,'Gideceği bölüm sorumlusunu seçin.');return{islem,kime:g.kime,aciklama:g.aciklama}}},k.durum=='onayda')}
@@ -277,11 +278,11 @@ function raporEkran(y){
     if(!l.length){r.replaceChildren(uyar('Bu tarihlerde arızalı ürün kaydı yok.','soft'));return}
     for(const x of l)if(!bul(x.id))V.kayitlar.push(x);
     const T=l.filter(x=>x.teslim_at),kt=(a,c,d)=>ic(el('div'),el('span',a,'soft'),el('b',c),el('span',d,'soft')),q=el('div',null,'top');
-    ic(q,kt('Arızalı ürün',l.length+' kayıt',`${T.length} teslim edildi, ${l.length-T.length} açık`),kt('Arızada kalma',yz(ort(T,toplam)),'ortalama, açılıştan teslime'),kt('Onay bekleme',yz(ort(l,onaySure)),'ortalama'),kt('Bölümde kalma',yz(ort(T,tamirSure)),'ortalama, gönderimden teslime'));
+    ic(q,kt('Arızalı ürün',l.reduce((a,x)=>a+(x.adet||1),0)+' adet',`${l.length} kayıt: ${T.length} teslim edildi, ${l.length-T.length} açık`),kt('Arızada kalma',yz(ort(T,toplam)),'ortalama, açılıştan teslime'),kt('Onay bekleme',yz(ort(l,onaySure)),'ortalama'),kt('Bölümde kalma',yz(ort(T,tamirSure)),'ortalama, gönderimden teslime'));
     const tablo=(ad,f,s,sb,kay=l)=>{const m=new Map;for(const x of kay){const a=f(x);if(a)(m.get(a)||m.set(a,[]).get(a)).push(x)}if(!m.size)return null;const t=el('table'),h=el('tr');ic(h,el('th',ad),el('th','Kayıt','s'),el('th',sb,'s'));t.append(ic(el('thead'),h));const tb=el('tbody');
       for(const[a,x]of[...m].sort((p,q)=>q[1].length-p[1].length))tb.append(ic(el('tr'),el('td',a),el('td',x.length,'s'),el('td',yz(ort(x.filter(z=>z.teslim_at),s)),'s')));t.append(tb);return ic(el('section',null,'tablo'),t)};
     const u=el('div',null,'uc');ic(u,tablo('Gönderilen bölüm',x=>x.kime&&x.kime+(x.kime_bolum?', '+x.kime_bolum:''),tamirSure,'Ort. bölümde'),tablo('Yapılan işlem',x=>x.islem,tamirSure,'Ort. bölümde'),tablo('Arızalı ürün',x=>x.parca,toplam,'Ort. arızada'),tablo('Arızayı açan',x=>x.acan+(x.acan_bolum?', '+x.acan_bolum:''),toplam,'Ort. arızada'));for(const c of u.children)c.style.marginTop='22px';
-    const li=el('div');let c=40;const sirali=[...l].sort((a,b)=>toplam(b)-toplam(a)),w=()=>{li.replaceChildren(...sirali.slice(0,c).map(x=>ic(bag(null,'#k/'+x.id,'sat'),el('b',`${x.parca}, ${x.proje}`),el('span',[NO(x),x.acan+' açtı '+zamanYaz(x.acildi_at),x.kime&&`${x.islem}, ${x.kime}`].filter(Boolean).join(' · '),'soft'),el('span',x.teslim_at?`${sureTam(toplam(x))} arızada kaldı`:`${sureTam(toplam(x))}, ${x.durum=='onayda'?'onay bekliyor':'bölümde'}`,'kal '+(x.teslim_at?'':'bad')))));if(l.length>c)li.append(tus('Daha fazla göster',()=>{c+=60;w()},'acik'))};w();
+    const li=el('div');let c=40;const sirali=[...l].sort((a,b)=>toplam(b)-toplam(a)),w=()=>{li.replaceChildren(...sirali.slice(0,c).map(x=>ic(bag(null,'#k/'+x.id,'sat'),el('b',`${urunAd(x)}, ${x.proje}`),el('span',[NO(x),x.acan+' açtı '+zamanYaz(x.acildi_at),x.kime&&`${x.islem}, ${x.kime}`].filter(Boolean).join(' · '),'soft'),el('span',x.teslim_at?`${sureTam(toplam(x))} arızada kaldı`:`${sureTam(toplam(x))}, ${x.durum=='onayda'?'onay bekliyor':'bölümde'}`,'kal '+(x.teslim_at?'':'bad')))));if(l.length>c)li.append(tus('Daha fazla göster',()=>{c+=60;w()},'acik'))};w();
     r.replaceChildren(q,u,el('h2','Kayıtlar, en uzun süren üstte'),li,uyar('Süreler saat olarak kesintisiz sayılır, gece ve hafta sonu da içindedir.','soft'))};g()}
 
 async function basla(){
