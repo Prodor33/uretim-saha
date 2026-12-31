@@ -70,7 +70,7 @@ const sakla={al:k=>{try{return localStorage.getItem(k)}catch{return null}},koy(k
 const jeton=sakla.al('jeton');if(!jeton)location.replace(GIRIS);
 const ayir=k=>{const p=k.split('/');return{yol:k,ad:p[2],alt:(p[1]=='PROJE'?'Proje':'Perakende')+(p[0].includes('TAMAMLANAN')?', tamamlanan sipariş':'')}};
 const duz=s=>s.toLocaleUpperCase('tr').normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[ıİ]/g,'I');
-if(CEKI){document.title='Çeki listesi resmi, PRODOR Üretim Saha';$('ara').querySelector('h1').textContent='Çeki listesi resmi'}
+if(CEKI){document.title='Çeki listesi, PRODOR Üretim Saha';$('ara').querySelector('h1').textContent='Çeki listesi'}
 let klasorler=[],sec=null,foto=[],mesgul=false,cekTur=null,durum=[],sira=0;
 async function iste(yol,o={}){
   let r;try{r=await fetch(API+yol,{...o,headers:{Authorization:'Bearer '+jeton}})}
@@ -104,7 +104,7 @@ function bolumler(){$('bl').replaceChildren(...Object.entries(TUR).map(([t,ad])=
   const s=el('section',null,'bol'),i=el('div',null,'iki'),c=el('button',ad+' resmi çek','or'),g=el('label'),f=el('input',null,'gizli'),d=el(CEKI?'div':'p',null,'soft'),l=el('div',null,'fl');
   if(CEKI){i.style.gridTemplateColumns='1fr 1fr';s.append(el('p',`Bir listenin bütün sayfalarını çekin, sonra hepsini birlikte aktarın. Bir seferde en fazla ${ENCOK} resim.`))}
   d.id='d-'+t;l.id='l-'+t;c.type='button';c.onclick=()=>kamera(t);f.type='file';f.accept=t=='kurulum'?'image/*,video/*':'image/*';f.multiple=true;f.setAttribute('aria-label',ad+' resimlerini galeriden seç');f.onchange=e=>dosyalar(e,t);
-  g.append(f,el('span','Galeriden seç','btn'));i.append(c,g);if(t=='kurulum'){const v=el('button','Kurulum videosu çek','or');v.type='button';v.style.gridColumn='1/-1';v.onclick=()=>{cekTur=t;$('vid').click()};i.append(v)}if(CEKI)s.append(l,i,d);else s.append(el('h2',t=='kurulum'?'Kurulum görselleri':ad+' resimleri'),d,l,i);return s}))}
+  g.append(f,el('span','Galeriden seç','btn'));i.append(c,g);if(t=='kurulum'){const v=el('button','Kurulum videosu çek','or');v.type='button';v.style.gridColumn='1/-1';v.onclick=()=>{cekTur=t;$('vid').click()};i.append(v)}if(CEKI){const o=el('button','Barkod oku','ana');o.type='button';o.onclick=()=>{location.href='barkod.html#'+encodeURIComponent(sec.yol)};const k=el('section',null,'bol');k.append(el('p','Etiketleri kare kodlu olan siparişte paletleri okutun, liste kendiliğinden dolsun.'),o);o.style.marginTop='10px';s.append(l,i,d);const g=el('div');g.append(k,s);return g}else s.append(el('h2',t=='kurulum'?'Kurulum görselleri':ad+' resimleri'),d,l,i);return s}))}
 function ciz(){const b=benim();
   for(const t in TUR){const l=$('l-'+t);if(!l)return;
     l.replaceChildren(...b.filter(f=>f.tur==t).map((f,i)=>{const g=el('figure'),m=el(f.uz?'video':'img'),k=el('button','Kaldır');if(f.uz){m.muted=m.playsInline=true;m.preload='metadata'}f.u??=URL.createObjectURL(f.b);m.src=f.u;const ad=`${TUR[t]} ${i+1}. ${f.uz?'video':'resim'}`;f.uz?m.setAttribute('aria-label',ad):m.alt=ad;k.type='button';k.disabled=mesgul;k.setAttribute('aria-label',ad+' kaldır');k.onclick=()=>{cikar(f);ciz()};g.append(m,k);return g}));

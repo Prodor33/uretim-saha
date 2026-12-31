@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="tr"><head><meta charset="utf-8">
+<title>Barkod oku, PRODOR Üretim Saha</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<meta name="theme-color" content="#3a3a3a">
+<link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="ikon-192.png"><link rel="apple-touch-icon" href="ikon-192.png">
+<style>
+:root{--or:#f58220;--gri:#3a3a3a;--ink:#262626;--soft:#5b5b5b;--line:#c9c9c4;--plane:#ecece8;--ok:#1f6b34;--bad:#a52a14}
+*{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
+body{margin:0;background:#fff;color:var(--ink);font:17px/1.45 "Segoe UI",Roboto,system-ui,sans-serif}
+header{background:var(--gri);color:#fff;border-bottom:5px solid var(--or);padding:calc(12px + env(safe-area-inset-top)) 16px 12px;display:flex;justify-content:space-between;align-items:center;gap:12px}
+header b{font-size:22px;font-weight:800}header a{color:#fff;font-weight:700;min-height:44px;display:inline-flex;align-items:center}
+main{max-width:640px;margin:auto;padding:20px 16px 48px}
+h1{font-size:26px;line-height:1.15;margin:0 0 14px;overflow-wrap:anywhere}h2{font-size:21px;margin:0}p{margin:0}.soft{color:var(--soft)}
+label.l{display:block;font-weight:700;margin:0 0 6px}
+input{font:inherit;width:100%;min-height:52px;padding:10px 12px;color:var(--ink);background:#fff;border:2px solid var(--line);border-radius:6px}
+button{font:inherit;font-weight:700;min-height:48px;padding:10px 18px;border:0;border-radius:6px;background:var(--gri);color:#fff;cursor:pointer}
+.ana{background:var(--or);color:#1c1005;width:100%;min-height:64px;font-size:20px}.acik{background:none;color:var(--ink);text-decoration:underline;padding-inline:0}
+button:disabled{opacity:.5}:focus-visible{outline:3px solid #1457a8;outline-offset:2px}
+.uc{display:grid;grid-template-columns:repeat(3,1fr);border-block:1px solid var(--line);margin:0 0 18px}.uc div{padding:10px 4px;text-align:center}.uc b{display:block;font-size:26px;line-height:1.2;font-variant-numeric:tabular-nums}.uc .tam b{color:var(--ok)}
+.pal{background:var(--plane);padding:14px;margin-top:16px}.bas{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.sat{display:flex;justify-content:space-between;align-items:center;gap:10px;border-top:1px solid var(--line);padding:4px 0}.sat:first-child{border:0}.sat button{min-height:44px}
+.pal ul{list-style:none;margin:10px 0 0;padding:0}
+.iki{display:grid;grid-template-columns:1fr auto;gap:8px}
+.say{margin-top:12px;font-weight:600}.ok{color:var(--ok)}.bad{color:var(--bad)}
+.alan{margin-top:22px}
+#kd{width:100vw;height:100dvh;max-width:none;max-height:none;margin:0;padding:0;border:0;background:#000;color:#fff}#kd[open]{display:grid;grid-template-rows:auto 1fr auto}
+#kn{padding:calc(10px + env(safe-area-inset-top)) 16px 10px;font-weight:700;display:flex;justify-content:space-between;gap:12px}
+#kg{position:relative;min-height:0}#kg>*{position:absolute;inset:0;width:100%;height:100%;object-fit:contain}
+#kb{padding:12px 16px calc(14px + env(safe-area-inset-bottom));display:grid;gap:10px}
+#ks{font-size:20px;font-weight:700;min-height:58px;line-height:1.4}#ks.ok{color:#7ee29a}#ks.bad{color:#ff9d8a}#kt{width:100%;min-height:60px;font-size:20px;background:var(--or);color:#1c1005}
+</style></head><body>
+<header><b>PRODOR</b><a href="resim.html#ceki">Çeki listesi</a></header>
+<main>
+ <h1 id="sad"></h1>
+ <div class="uc" id="uc"></div>
+ <button class="ana" id="oku">Barkod oku</button>
+ <p id="ym" class="say" role="status"></p>
+ <div id="pl"></div>
+ <form id="el" class="alan"><label class="l" for="kod">Okunmayan etiketin numarası</label><div class="iki"><input id="kod" autocomplete="off" autocapitalize="characters" placeholder="Kodun altındaki yazı"><button>Ekle</button></div></form>
+ <div class="alan"><label class="l" for="ad">Hazırlayan <span class="soft" style="font-weight:400">(isteğe bağlı)</span></label><input id="ad" maxlength="60" autocomplete="name"></div>
+ <div class="alan"><button class="ana" id="yb">Çeki listesini gönder</button><p id="gm" class="say" role="status"></p></div>
+ <div id="gl" class="alan"></div>
+</main>
+<dialog id="kd" aria-label="Barkod okuma"><div id="kn"><span id="kp"></span><span id="kc"></span></div><div id="kg"><video id="kv" playsinline muted autoplay></video><canvas id="ko"></canvas></div><div id="kb"><div id="ks" role="status"></div><button type="button" id="kt">Bitti</button></div></dialog>
+<script src="zxing/okuyucu.js"></script>
+<script>
+const API='https://czgnzbbpheylzntpbdhd.supabase.co/functions/v1/barkod/',GIRIS='./#ceki';
+const TUR={KN:['Kanat','adet'],KS:['Kasa','takım'],PV:['Pervaz','takım']};
+const $=i=>document.getElementById(i),el=(t,x,c)=>{const e=document.createElement(t);if(x!=null)e.textContent=x;if(c)e.className=c;return e};
+const sakla={al:k=>{try{return localStorage.getItem(k)}catch{return null}},koy(k,v){try{v==null?localStorage.removeItem(k):localStorage.setItem(k,v)}catch{}}};
+const jeton=sakla.al('jeton');
+let yol='';try{yol=decodeURIComponent(location.hash.slice(1))}catch{}
+const AD=yol.split('/')[2]||'',ANAHTAR='barkod:'+AD;
+if(!jeton)location.replace(GIRIS);else if(!AD)location.replace('resim.html#ceki');
+addEventListener('hashchange',()=>location.reload());
+// Etiketin kodu: SQ9325-001-KN1/6. Sipariş, kapı sırası, parça (kanat/kasa/pervaz ve kaçıncısı), o parçadan toplam kaç etiket olduğu
+const KOD=/^([A-Z]{2}\d{3,6})-(\d{3,4})-(KN|KS|PV)(\d)(?:\/(\d{1,4}))?$/;
+const NOLAR=[...AD.toUpperCase().matchAll(/(SQ|TL|SP)\s*-?\s*(\d{3,})/g)].map(m=>m[1]+m[2]);
+const bos=()=>({id:crypto.randomUUID(),pal:[[]],ac:0,top:{}});
+let d=bos();try{const x=JSON.parse(sakla.al(ANAHTAR));if(x?.pal?.length)d=x}catch{}
+const kaydet=()=>sakla.koy(ANAHTAR,d.pal.some(p=>p.length)?JSON.stringify(d):null);
+const tur=k=>k.split('-')[2].slice(0,2),yaz=k=>{const p=k.split('-');return`${TUR[tur(k)][0]}, ${+p[1]}. kapı`+(p[2][2]>1?`, ${p[2][2]}. kanat`:'')};
+const say=(l,t)=>l.filter(k=>tur(k)==t).length,ozet=l=>Object.keys(TUR).filter(t=>say(l,t)).map(t=>`${say(l,t)} ${TUR[t][0].toLowerCase()}`).join(', ');
+async function iste(y,v){
+  let r;try{r=await fetch(API+y,{method:v?'POST':'GET',headers:{Authorization:'Bearer '+jeton,...(v?{'Content-Type':'application/json'}:{})},body:v&&JSON.stringify(v)})}
+  catch{throw Error('İnternet bağlantısı yok. Okuttuklarınız telefonda duruyor, bağlantı gelince yeniden gönderin.')}
+  if(!r.ok){const m=(await r.json().catch(()=>({}))).hata||'Bir sorun oldu. Yeniden deneyin.';if(r.status==401){sakla.koy('jeton',null);location.replace(GIRIS)}throw Error(m)}
+  return r.json()}
+// Etiketi açık palete ekler. Sonuç: yeni, var (bu palette), baska (başka palette), yanlis
+function ekle(ham){const m=KOD.exec(ham.trim().toUpperCase());if(!m)return{s:'yanlis',m:'Bu kod ürün etiketi değil.'};
+  if(NOLAR.length&&!NOLAR.includes(m[1]))return{s:'yanlis',m:`Bu etiket başka siparişin: ${m[1]}`};
+  const k=`${m[1]}-${m[2]}-${m[3]}${m[4]}`,i=d.pal.findIndex(p=>p.includes(k));
+  if(i==d.ac)return{s:'var',m:yaz(k)+' zaten okundu'};if(i>=0)return{s:'baska',m:`${yaz(k)} ${i+1}. palette okutulmuş`};
+  d.pal[d.ac].push(k);if(m[5])d.top[m[3]]=Math.max(d.top[m[3]]||0,+m[5]);kaydet();return{s:'yeni',m:yaz(k)+' eklendi'}}
+const mesaj=(i,t,c='')=>{$(i).textContent=t;$(i).className='say '+c};
+const eksik=()=>Object.keys(TUR).filter(t=>d.top[t]>say(d.pal.flat(),t)).map(t=>`${d.top[t]-say(d.pal.flat(),t)} ${TUR[t][0].toLowerCase()}`);
+function ciz(){const h=d.pal.flat();
+  $('uc').replaceChildren(...Object.entries(TUR).map(([t,[a]])=>{const n=say(h,t),x=el('div',null,d.top[t]&&n>=d.top[t]?'tam':'');x.append(el('b',d.top[t]?`${n} / ${d.top[t]}`:n),a);return x}));
+  $('pl').replaceChildren(...d.pal.map((p,i)=>{const s=el('section',null,'pal'),b=el('div',null,'bas'),g=el('div');g.append(el('h2',`${i+1}. palet`),el('p',p.length?ozet(p):'Henüz etiket okutulmadı.','soft'));b.append(g);s.append(b);
+    if(i!=d.ac){const a=el('button','Aç','acik');a.setAttribute('aria-label',`${i+1}. paleti aç`);a.onclick=()=>{if(!d.pal[d.ac].length&&d.pal.length>1){d.pal.splice(d.ac,1);if(d.ac<i)i--}d.ac=i;kaydet();ciz()};b.append(a);return s}
+    const l=el('ul');l.append(...p.map(k=>{const r=el('li',null,'sat'),c=el('button','Çıkar','acik');c.setAttribute('aria-label',yaz(k)+' çıkar');c.onclick=()=>{p.splice(p.indexOf(k),1);kaydet();ciz()};r.append(el('span',yaz(k)),c);return r}).reverse());s.append(l);
+    if(p.length){const k=el('button','Paleti kapat, yenisine geç');k.style.cssText='width:100%;margin-top:10px';k.onclick=()=>{const e=d.pal.findIndex(x=>!x.length);d.ac=e>=0?e:d.pal.push([])-1;kaydet();ciz();mesaj('ym',`${i+1}. palet kapandı: ${ozet(p)}.`,'ok');scrollTo(0,0)};s.append(k)}
+    return s}).reverse());
+  $('oku').textContent=`${d.ac+1}. palet için barkod oku`;$('yb').disabled=!h.length}
+$('sad').textContent=AD;$('ad').value=sakla.al('ad')||'';$('ad').onchange=()=>sakla.koy('ad',$('ad').value);
+$('el').onsubmit=e=>{e.preventDefault();const v=$('kod').value;if(!v.trim())return;const r=ekle(v);mesaj('ym',r.s=='yanlis'&&!KOD.test(v.trim().toUpperCase())?'Numara tanınmadı. Kodun altındaki yazıyı aynen yazın, örneğin SQ9325-001-KN1.':r.m,r.s=='yeni'?'ok':'bad');if(r.s=='yeni')$('kod').value='';ciz();$('ym').scrollIntoView({block:'center'})};
+
+// Kamera açık kalır, görüntüdeki bütün etiketler birlikte okunur
+let akis=null,ses=null,hazir=null;
+const yukle=()=>hazir??=ZXingWASM.prepareZXingModule({overrides:{locateFile:p=>'zxing/'+p},fireImmediately:true}).catch(e=>{hazir=null;throw e});
+function bip(f){try{const o=ses.createOscillator(),g=ses.createGain();o.frequency.value=f;g.gain.value=.15;o.connect(g).connect(ses.destination);o.start();o.stop(ses.currentTime+.09)}catch{}}
+const durum=(t,c='')=>{$('ks').textContent=t;$('ks').className=c};
+function sayac(){$('kp').textContent=`${d.ac+1}. palet, ${d.pal[d.ac].length} etiket`;const h=d.pal.flat();$('kc').textContent=Object.keys(d.top).map(t=>`${TUR[t][0]} ${say(h,t)}/${d.top[t]}`).join('  ')}
+$('oku').onclick=async()=>{mesaj('ym','');ses??=new(window.AudioContext||webkitAudioContext)();ses.resume?.();
+  $('kd').showModal();durum('Kamera açılıyor...');sayac();
+  try{[akis]=await Promise.all([navigator.mediaDevices.getUserMedia({audio:false,video:{facingMode:{ideal:'environment'},width:{ideal:1920},height:{ideal:1080}}}).then(a=>akis=a),yukle()])}
+  catch(e){kapat();mesaj('ym',e?.name=='NotAllowedError'?'Kamera izni verilmedi. Telefonun ayarlarından bu siteye kamera izni verin.':'Kamera ya da okuyucu açılamadı. İnternet bağlantısını kontrol edip yeniden deneyin.','bad');return}
+  if(!$('kd').open){kapat();return}
+  $('kv').srcObject=akis;await $('kv').play().catch(()=>{});durum('Etiketleri kameraya gösterin. Birkaçı aynı anda okunur.');dongu(akis)};
+async function dongu(a){const v=$('kv'),c=el('canvas'),x=c.getContext('2d',{willReadFrequently:true}),o=$('ko'),y=o.getContext('2d');let son=0;
+  while(akis==a){await new Promise(r=>setTimeout(r,30));if(!v.videoWidth||akis!=a)continue;
+    if(c.width!=v.videoWidth||c.height!=v.videoHeight){c.width=o.width=v.videoWidth;c.height=o.height=v.videoHeight}
+    x.drawImage(v,0,0);let l=[];try{l=await ZXingWASM.readBarcodes(x.getImageData(0,0,c.width,c.height),{formats:['QRCode'],tryHarder:true,tryInvert:false,maxNumberOfSymbols:40})}catch{}
+    if(akis!=a)break;y.clearRect(0,0,o.width,o.height);const yeni=[];let kotu='';
+    for(const b of l){if(!b.isValid)continue;const r=ekle(b.text),p=b.position;if(r.s=='yeni')yeni.push(r.m);else if(r.s!='var')kotu=r.m;
+      y.lineWidth=Math.max(5,o.width/200);y.strokeStyle=r.s=='yeni'||r.s=='var'?'#35d06a':'#ff4a2e';y.beginPath();for(const q of['topLeft','topRight','bottomRight','bottomLeft'])y.lineTo(p[q].x,p[q].y);y.closePath();y.stroke()}
+    if(yeni.length){bip(1200);navigator.vibrate?.(60);durum(yeni.length>1?`${yeni.length} etiket eklendi`:yeni[0],'ok');son=Date.now();sayac()}
+    else if(kotu&&Date.now()-son>1200){bip(300);navigator.vibrate?.([80,60,80]);durum(kotu,'bad');son=Date.now()}}
+}
+function kapat(){akis?.getTracks().forEach(t=>t.stop());akis=null;$('kv').srcObject=null;if($('kd').open)$('kd').close();ciz()}
+$('kt').onclick=kapat;$('kd').onclose=()=>{if(akis)kapat()};
+document.addEventListener('visibilitychange',()=>{if(document.hidden){if(akis)kapat()}else durumAl()});
+
+let onay=false;
+$('yb').onclick=async()=>{const e=eksik(),p=d.pal.filter(x=>x.length);
+  if(e.length&&!onay){onay=true;mesaj('gm',`Okutulmayan var: ${e.join(', ')}. Yine de göndermek için düğmeye bir daha basın.`,'bad');$('yb').textContent='Eksikle gönder';setTimeout(()=>{onay=false;$('yb').textContent='Çeki listesini gönder'},8000);return}
+  $('yb').disabled=$('oku').disabled=true;mesaj('gm','Gönderiliyor...');
+  try{await iste('gonder',{id:d.id,klasor:yol,yukleyen:$('ad').value,paletler:p,eksik:e.length?`Barkodla okutulmayan: ${e.join(', ')}.`:''});
+    d=bos();kaydet();mesaj('gm',"Liste gönderildi. Excel birkaç dakika içinde sipariş klasöründe olur. Bu sayfayı kapatabilirsiniz.",'ok');durumAl()}
+  catch(x){mesaj('gm',x.message,'bad')}
+  $('oku').disabled=false;ciz()};
+let sira=0;
+async function durumAl(){const n=++sira;let l;try{l=await iste('durum?ad='+encodeURIComponent(AD))}catch{return}if(n!=sira)return;
+  $('gl').replaceChildren(...(l.length?[el('h2','Gönderilen listeler')]:[]),...l.map(k=>{const p=el('p',null,'say '+(k.durum=='hazir'?'ok':k.durum=='hata'?'bad':''));
+    p.append(el('span',`${new Date(k.gonderildi_at).toLocaleString('tr',{day:'numeric',month:'long',hour:'2-digit',minute:'2-digit'})}, ${k.paletler.length} palet, ${k.paletler.flat().length} etiket`,'soft'),el('br'),
+      k.durum=='hazir'?'Excel hazır: '+k.aciklama+'. Palet ölçüsü ve ağırlığını bilgisayarda yazın.':k.durum=='hata'?'Excel hazırlanamadı: '+k.aciklama:'Excel hazırlanıyor.');return p}));
+  if(l.some(k=>k.durum=='bekliyor'))setTimeout(()=>{if(n==sira&&!document.hidden)durumAl()},20000)}
+if(jeton&&AD){ciz();durumAl();yukle().catch(()=>{})}
+</script></body></html>
