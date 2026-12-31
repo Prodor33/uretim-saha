@@ -134,12 +134,16 @@ async function ciz(){
   else{location.hash='';return}
   if(decodeURIComponent(location.hash.slice(1))==h)m.replaceChildren(...y);
 }
+// Unvanlar tek yerde, Arızalı ürün takip kişi listesinde durur. Gelmezse ya da orada yalnız bölüm adı yazıyorsa genel unvan görünür
+let UNVAN=null;
+async function unvanAl(){if(!UNVAN)try{UNVAN=new Map((await(await iste('../urun-ariza/kisiler')).json()).filter(k=>/sorumlusu$/i.test(k.bolum)).map(k=>[k.ad,k.bolum]))}catch{}}
+const unvan=k=>UNVAN?.get(k.ad)||(k.rol=='yonetici'?'':'Bölüm sorumlusu');
 async function kisiSec(y){
   const p=el('p',null,'say bad');p.setAttribute('role','alert');y.push(el('h1','Kim giriyor?'),el('p','Adınızı seçin. Sorumlu olduğunuz makineler gelir.','soft'));
-  let l;try{l=await(await iste('kisiler')).json()}catch(x){y.push(uyar(x.message,'bad'),tus('Yeniden dene',()=>basla()));return}
+  let l;try{[l]=await Promise.all([iste('kisiler').then(r=>r.json()),unvanAl()])}catch(x){y.push(uyar(x.message,'bad'),tus('Yeniden dene',()=>basla()));return}
   const d=el('div');d.style.marginTop='14px';y.push(d,p);
   const sec=async(k,sifre)=>{p.textContent='';try{await post('sec',{ad:k.ad,sifre});await veriAl();mesajim=null;giden=await tumu('giden')||[];git('');bosalt()}catch(x){p.textContent=x.message}};
-  for(const k of l){const b=tus(null,()=>{if(!k.sifreli)return sec(k);const f=el('form',null,'kutum'),i=el('input');i.type='password';i.autocomplete='current-password';i.required=true;i.id='ks';const e=el('label',k.ad+' için şifre','l');e.htmlFor='ks';const t=el('button','Giriş yap','or');t.style.marginTop='10px';ic(f,e,i,t);f.onsubmit=z=>{z.preventDefault();sec(k,i.value)};d.querySelector('form')?.remove();b.after(f);i.focus()},'sat');ic(b,el('b',k.ad),el('span',k.rol=='yonetici'?'Yönetici, bütün makineler':'Bölüm sorumlusu','soft'));d.append(b)}
+  for(const k of l){const b=tus(null,()=>{if(!k.sifreli)return sec(k);const f=el('form',null,'kutum'),i=el('input');i.type='password';i.autocomplete='current-password';i.required=true;i.id='ks';const e=el('label',k.ad+' için şifre','l');e.htmlFor='ks';const t=el('button','Giriş yap','or');t.style.marginTop='10px';ic(f,e,i,t);f.onsubmit=z=>{z.preventDefault();sec(k,i.value)};d.querySelector('form')?.remove();b.after(f);i.focus()},'sat');ic(b,el('b',k.ad),el('span',[unvan(k),k.rol=='yonetici'&&'bütün makineler'].filter(Boolean).join(', '),'soft'));d.append(b)}
 }
 function ozetYaz(k){const v=k.veri;return k.tur=='bakim'?`${PER[v.periyot]||v.periyot||''} bakım${v.durum&&v.durum!='Tam'?', '+v.durum.toLocaleLowerCase('tr'):''}`:k.tur=='ariza'?v.belirti||'Arıza':k.tur=='servis'?[v.firma,v.yapilan].filter(Boolean).join(': ')||'Servis':k.tur=='parca'?[v.adet&&v.adet+' adet',v.parca].filter(Boolean).join(' '):v.kalem_ad||'Kontrol'}
 function durumYaz(k){const s=kSure(k);if(k.tur=='ariza')return k.bitis?['Kapandı, '+sure(s)+' sürdü','ok']:['Açık','bad'];if(k.tur=='parca')return[k.veri.durum||'İstendi',k.veri.durum=='Geldi'?'ok':k.veri.durum=='İptal'?'soft':'bad'];return[s!=null?sure(s):'','soft']}
@@ -148,7 +152,7 @@ function kayitSat(k,tur=true){const a=bag(null,'#k/'+k.id,'sat'),[d,c]=durumYaz(
 function gecenSure(k){const s=el('span',null,'kal bad'),y=()=>s.textContent=`${tarihYaz(k.tarih)} ${saatYaz(k.tarih)} saatinden beri açık: ${sure(dakika(k.tarih,Date.now()))}`;y();clearInterval(sayac);const f=setInterval(y,30000);temizlik.push(()=>clearInterval(f));return s}
 
 function anaEkran(y){
-  const k=el('div',null,'kisi');ic(k,el('span',V.kisi.ad+(V.kisi.rol=='yonetici'?', yönetici':'')),tus('Kullanıcı değiştir',()=>git('#kisi'),'acik'));k.firstChild.style.fontWeight='700';y.push(k);
+  const k=el('div',null,'kisi');const ben=el('span'),benYaz=()=>{const u=UNVAN?.get(V.kisi.ad);ben.textContent=V.kisi.ad+(u?', '+u:'')};benYaz();unvanAl().then(benYaz);ic(k,ben,tus('Kullanıcı değiştir',()=>git('#kisi'),'acik'));k.firstChild.style.fontWeight='700';y.push(k);
   if(mesajim){const [t,c]=mesajim;const p=uyar(t,c);p.style.margin='0 0 14px';y.push(p);mesajim=null}
   if(giden.length){const b=el('div',null,'kutum');b.append(el('b','Telefonda gönderilmeyi bekleyen kayıtlar'));
     for(const x of giden){const p=el('div');p.style.marginTop='8px';ic(p,el('span',`${TUR[x.tur]}, ${x.baslik}`+(x.kisi!=V.kisi.ad?` (${x.kisi} seçilince gönderilir)`:'')),x.hata&&el('p',x.hata,'bad'));
