@@ -57,6 +57,7 @@ header a{float:right;color:#fff;font-weight:700;line-height:32px}
  <a href="#imalat">Üretim raporu<small>Günlük üretim formlarını yükle</small></a>
  <a href="resim.html">Kalite kontrol<small>Aksesuar, paketleme, yükleme ve kurulum görselleri</small></a>
  <a href="resim.html#ceki">Çeki listesi<small>Barkod oku ya da yazılı listeyi çek, Excel'i sipariş klasörüne hazırlansın</small></a>
+ <a href="urun.html">Arızalı ürün takip<small>Bölümler arası arızalı ürün kaydı, onay, tamir ve teslim</small></a>
  <a href="bakim.html">Bakım Takip<small>Bakım, arıza, servis, yedek parça ve kontrol kayıtları</small></a>
 </nav>
 <div id="ic" hidden>
@@ -99,7 +100,7 @@ async function iste(yol,o={}){
   return r;
 }
 const post=(y,v)=>iste(y,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(v)}).then(r=>r.json());
-function ekran(){if(jeton&&/^#(resim|ceki|bakim)$/.test(location.hash)){location.replace({'#ceki':'resim.html#ceki','#bakim':'bakim.html'}[location.hash]||'resim.html');return}
+function ekran(){if(jeton&&/^#(resim|ceki|bakim|urun)$/.test(location.hash)){location.replace({'#ceki':'resim.html#ceki','#bakim':'bakim.html','#urun':'urun.html'}[location.hash]||'resim.html');return}
   const im=location.hash=='#imalat';$('g').hidden=!!jeton;$('menu').hidden=!jeton||im;$('ic').hidden=!jeton||!im;$('ma').hidden=!jeton||!im;$('bas').textContent=jeton&&im?'Üretim raporu':'Üretim Saha';if(jeton&&im)liste()}
 addEventListener('hashchange',ekran);
 $('g').onsubmit=async e=>{e.preventDefault();$('gm').textContent='';const b=e.submitter;if(b)b.disabled=true;
