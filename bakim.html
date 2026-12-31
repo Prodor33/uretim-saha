@@ -111,18 +111,6 @@ async function veriAl(){V=await(await iste('veri')).json();V.mk=new Map(V.makine
 const makAd=k=>k==GENEL?'Genel / ortak kullanım':k+(V.mk.get(k)?' '+V.mk.get(k).ad:'');
 const bul=id=>V.kayitlar.find(k=>k.id==id);
 
-/* ---- Bakım planı: Excel'deki Bakım Planı sayfasıyla aynı hesap ---- */
-const gunNo=t=>Math.floor((new Date(t).getTime()+UC)/864e5);
-function plan(){const s=new Map(V.son.map(x=>[x.makine+'|'+x.periyot,x.son])),bu=gunNo(Date.now());
-  return V.plan.map(p=>{const son=s.get(p.kod+'|'+p.periyot);if(!son)return{...p,durum:'yok'};
-    let n=gunNo(son)+(+p.gun||0);if(p.periyot=='G'){n=gunNo(son)+1;while([2,3].includes(n%7))n++} // 1 Ocak 1970 perşembe: 2 cumartesi, 3 pazar
-    const kalan=n-bu;return{...p,son,kalan,durum:kalan<0?'gecikti':kalan<=(p.periyot=='G'?0:p.gun<=14?2:7)?'yaklasti':'iyi'}})}
-const kalanYaz=k=>k<0?`${-k} gün gecikti`:k==0?'bugün yapılacak':`${k} gün kaldı`;
-function kalemler(){const bu=gunNo(Date.now()),y=V.kayitlar.filter(k=>k.tur=='kontrol');
-  return V.kalemler.map(x=>{const t=[x.son&&iso(x.son),...y.filter(k=>k.veri.kalem==x.no).map(k=>k.tarih)].filter(Boolean).sort((a,b)=>new Date(b)-new Date(a))[0];
-    if(!t||!x.ay)return{...x,son:t,durum:'yok'};const d=new Date(yerel(t).slice(0,10)+'T00:00Z'),g=d.getUTCDate();d.setUTCDate(1);d.setUTCMonth(d.getUTCMonth()+ +x.ay);d.setUTCDate(Math.min(g,new Date(Date.UTC(d.getUTCFullYear(),d.getUTCMonth()+1,0)).getUTCDate()));
-    const kalan=d/864e5-bu;return{...x,son:t,kalan,durum:kalan<0?'gecikti':kalan<=30?'yaklasti':'iyi'}})}
-
 /* ---- Ekranlar ---- */
 const git=h=>{if(location.hash==h||(!h&&!location.hash))ciz();else location.hash=h};
 const tus=(t,f,c='')=>{const b=el('button',t,c);b.type='button';b.onclick=()=>f(b);return b};
@@ -140,7 +128,7 @@ async function ciz(){
   else if(a=='ayform')await ayForm(y,b[0]);
   else if(a=='k'&&bul(b[0]))detay(y,bul(b[0]));else if(a=='duzelt'&&bul(b[0]))await form(y,bul(b[0]).tur,bul(b[0]));
   else if(a=='bitir'&&bul(b[0])&&!bul(b[0]).bitis)bitir(y,bul(b[0]));
-  else if(a=='liste')listeEkran(y,b[0]);else if(a=='plan')planEkran(y);else if(a=='rapor')raporEkran(y);
+  else if(a=='liste')listeEkran(y,b[0]);else if(a=='rapor')raporEkran(y);
   else if(a=='k')y.push(el('h1','Kayıt bulunamadı'),el('p','Silinmiş ya da başka bir kullanıcının kaydı olabilir.'));
   else{location.hash='';return}
   if(decodeURIComponent(location.hash.slice(1))==h)m.replaceChildren(...y);
@@ -170,25 +158,14 @@ function anaEkran(y){
     for(const x of acik){const c=el('div',null,'acikariza'),i=el('div',null,'iki');ic(i,bag('Arıza bitti','#bitir/'+x.id,'btn or'),bag('Kaydı aç','#k/'+x.id));const e=el('div');e.append(gecenSure(x));y.push(ic(c,el('b',makAd(x.makine)),el('p',ozetYaz(x)),e,i))}}
   const is=el('nav',null,'isler');for(const t of['ariza','bakim','servis','parca','kontrol'])is.append(bag(YENI[t],'#yeni/'+t,'btn '+(t=='ariza'?'or':'')));
   is.append(bag('Bakım formunu resimle işle','#ayform'));if(acik.length)is.style.marginTop='22px';y.push(is);
-  const bnm=p=>V.kisi.rol=='yonetici'||V.mk.get(p.kod)&&!ORT(V.mk.get(p.kod)),pl=plan().filter(p=>bnm(p)&&(p.durum=='gecikti'||p.durum=='yaklasti')),km=kalemler().filter(p=>bnm(p)&&(p.durum=='gecikti'||p.durum=='yaklasti'));
-  if(V.plan.length){y.push(el('h2','Sıradaki bakımlar'));const g=planGrup(pl);
-    const yk=plan().filter(p=>bnm(p)&&p.durum=='yok').length;if(!g.length&&!km.length&&!yk)y.push(el('p','Geciken ya da yaklaşan bakım yok.','soft'));if(yk)y.push(el('p',`${yk} bakımın henüz hiç kaydı yok.`,'soft'));y.push(...g.slice(0,4),...km.slice(0,3).map(kalemSat));
-    y.push(bag('Bütün bakım planı','#plan','btn acik'))}
   const pr=V.kayitlar.filter(x=>x.tur=='parca'&&!['Geldi','İptal'].includes(x.veri.durum));
   if(pr.length)y.push(el('h2','Beklenen yedek parçalar'),...pr.slice(0,5).map(x=>kayitSat(x,false)));
-  const son=V.kayitlar.filter(x=>!acik.includes(x)&&!pr.includes(x)).slice(0,6);
-  y.push(el('h2','Son kayıtlar'),...(son.length?son.map(x=>kayitSat(x)):[el('p','Son 3 ayda başka kayıt yok.','soft')]));
+  // Yalnız telefondan son 7 günde girilenler: eskiler "Bütün kayıtlar"da, bakım planı Excel'de
+  const son=V.kayitlar.filter(x=>x.kaynak=='telefon'&&Date.now()-new Date(x.acildi_at)<7*864e5&&!acik.includes(x)&&!pr.includes(x)).sort((a,b)=>new Date(b.acildi_at)-new Date(a.acildi_at)).slice(0,6);
+  if(son.length)y.push(el('h2','Son girilenler'),...son.map(x=>kayitSat(x)));
   const a=el('div',null,'iki');a.style.marginTop='22px';ic(a,bag('Bütün kayıtlar','#liste'),bag('Raporlar','#rapor'));y.push(a);
   const g=V.son_gorulme,p=el('p',g?`Excel ile son eşitleme: ${tarihYaz(g)} ${saatYaz(g)}`:'Excel ile eşitleme henüz başlamadı.','soft');p.style.marginTop='22px';y.push(p);if(V.son_hata)y.push(uyar('Excel eşitleme uyarısı: '+V.son_hata,'bad'));
 }
-function planGrup(l){const g=new Map;for(const p of l.sort((a,b)=>(a.kalan??1e9)-(b.kalan??1e9)))(g.get(p.kod)||g.set(p.kod,[]).get(p.kod)).push(p);
-  return[...g].map(([kod,p])=>{const a=bag(null,`#yeni/bakim/${encodeURIComponent(kod)}/${p[0].periyot}`,'sat');ic(a,el('b',makAd(kod)));for(const x of p)a.append(el('span',`${x.ad||PER[x.periyot]||x.periyot}: ${x.durum=='yok'?'kaydı yok':kalanYaz(x.kalan)}`,x.durum=='gecikti'?'bad':x.durum=='yok'?'soft':''));return a})}
-const kalemSat=x=>{const a=bag(null,'#yeni/kontrol/'+encodeURIComponent(x.no),'sat');return ic(a,el('b',`${x.ad}${x.kod==GENEL?'':', '+makAd(x.kod)}`),el('span',(x.tur||'Kontrol')+': '+(x.durum=='yok'?'kaydı yok':kalanYaz(x.kalan)),x.durum=='gecikti'?'bad':'soft'))};
-function planEkran(y){const p=plan(),k=kalemler();y.push(el('h1','Bakım planı'),el('p','Yaptığınız bakımı kaydetmek için satıra basın.','soft'));
-  const b=(t,l,f)=>{if(l.length)y.push(el('h2',t),...f(l))};
-  b('Geciken',p.filter(x=>x.durum=='gecikti'),planGrup);b('Yaklaşan',p.filter(x=>x.durum=='yaklasti'),planGrup);b('Zamanı gelmemiş',p.filter(x=>x.durum=='iyi'),planGrup);b('Hiç kaydı olmayan',p.filter(x=>x.durum=='yok'),planGrup);
-  b('Kontrol ve kalibrasyon',k.sort((a,b)=>(a.kalan??1e9)-(b.kalan??1e9)),l=>l.map(kalemSat));if(!p.length&&!k.length)y.push(uyar('Bakım planı Excel’den henüz gelmedi.'))}
-
 function silTus(t,f){let z;return tus(t,b=>{if(b.textContent==t){b.textContent='Silinsin mi?';z=setTimeout(()=>b.textContent=t,4000);return}clearTimeout(z);f(b)},'acik')}
 function detay(y,k){
   const v=k.veri,s=kSure(k),[d,c]=durumYaz(k),acik=k.tur=='ariza'&&!k.bitis,t=el('dl'),e=(a,b)=>{if(b!=null&&b!=='')t.append(ic(el('div'),el('dt',a),el('dd',b)))},p=uyar('','bad');
