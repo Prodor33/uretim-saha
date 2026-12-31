@@ -163,8 +163,8 @@ function anaEkran(y){
   if(mesajim){const [t,c]=mesajim;const p=uyar(t,c);p.style.margin='0 0 14px';y.push(p);mesajim=null}
   if(giden.length){const b=el('div',null,'kutum');b.append(el('b','Telefonda gönderilmeyi bekleyen kayıtlar'));
     for(const x of giden){const p=el('div');p.style.marginTop='8px';ic(p,el('span',`${TUR[x.tur]}, ${x.baslik}`+(x.kisi!=V.kisi.ad?` (${x.kisi} seçilince gönderilir)`:'')),x.hata&&el('p',x.hata,'bad'));
-      if(x.hata){const r=el('div');r.style.cssText='display:flex;gap:18px';ic(r,tus('Yeniden dene',async()=>{x.hata='';await koy('giden',x);bosalt()},'acik'),silTus('Sil',async()=>{await kaldir('giden',x.id);giden=await tumu('giden')||[];ciz()}));p.append(r)}b.append(p)}
-    if(giden.some(x=>!x.hata&&x.kisi==V.kisi.ad))b.append(tus('Şimdi gönder',async t=>{t.disabled=true;t.textContent='Gönderiliyor...';await bosalt();ciz()},'or'));b.lastChild.style.marginTop='10px';y.push(b)}
+      if(x.hata){const r=el('div');r.style.cssText='display:flex;gap:18px';ic(r,tus('Yeniden dene',async()=>{x.hata='';await koy('giden',x);bosalt()},'acik'),silTus('Sil',async()=>{await kaldir('giden',x.id);giden=await tumu('giden')||[];if(!location.hash)ciz()}));p.append(r)}b.append(p)}
+    if(giden.some(x=>!x.hata&&x.kisi==V.kisi.ad))b.append(tus('Şimdi gönder',async t=>{t.disabled=true;t.textContent='Gönderiliyor...';await bosalt();if(!location.hash)ciz()},'or'));b.lastChild.style.marginTop='10px';y.push(b)}
   const acik=V.kayitlar.filter(x=>x.tur=='ariza'&&!x.bitis).sort((a,b)=>new Date(a.tarih)-new Date(b.tarih));
   if(acik.length){y.push(el('h2',acik.length==1?'1 açık arıza':acik.length+' açık arıza'));y.at(-1).style.marginTop=0;
     for(const x of acik){const c=el('div',null,'acikariza'),i=el('div',null,'iki');ic(i,bag('Arıza bitti','#bitir/'+x.id,'btn or'),bag('Kaydı aç','#k/'+x.id));const e=el('div');e.append(gecenSure(x));y.push(ic(c,el('b',makAd(x.makine)),el('p',ozetYaz(x)),e,i))}}
@@ -195,7 +195,7 @@ function detay(y,k){
   y.push(el('h1',makAd(k.makine)));
   if(acik){const b=bag('Arıza bitti','#bitir/'+k.id,'btn ana'),g=el('p');g.style.marginBottom='12px';g.append(gecenSure(k));y.push(g,b);b.style.marginBottom='18px'}
   else if(k.tur=='ariza'||k.tur=='parca'){const g=el('p',d,'kal '+c);g.style.marginBottom='12px';y.push(g)}
-  if(k.tur=='parca'&&!['Geldi','İptal'].includes(v.durum)){const i=el('div',null,'iki');i.style.marginBottom='18px';const dg=async(b,dr)=>{b.disabled=true;try{await post('kaydet',{kayitlar:[{...sade(k),veri:{...v,durum:dr,...(dr=='Geldi'?{gelis:bugun()}:{})},surum:k.surum}]});await veriAl();ciz()}catch(x){p.textContent=x.message;b.disabled=false}};
+  if(k.tur=='parca'&&!['Geldi','İptal'].includes(v.durum)){const i=el('div',null,'iki');i.style.marginBottom='18px';const dg=async(b,dr)=>{b.disabled=true;try{await post('kaydet',{kayitlar:[{...sade(k),veri:{...v,durum:dr,...(dr=='Geldi'?{gelis:bugun()}:{})},surum:k.surum}]});await veriAl();if(location.hash=='#k/'+k.id)ciz()}catch(x){p.textContent=x.message;b.disabled=false}};
     if(v.durum!='Sipariş verildi')i.append(tus('Sipariş verildi',b=>dg(b,'Sipariş verildi')));i.append(tus('Parça geldi',b=>dg(b,'Geldi'),'or'));y.push(i)}
   e('Kayıt',TUR[k.tur]+(k.no?', '+k.no:', numarası Excel’e yazılınca verilir'));
   if(k.tur=='ariza'){e('Başlangıç',tarihYaz(k.tarih)+' '+saatYaz(k.tarih));if(k.bitis){e('Bitiş',tarihYaz(k.bitis)+' '+saatYaz(k.bitis));e('Arızada kaldı',sureTam(s))}e('Makine durdu mu',v.durdu);if(v.duran_dk!=null)e('Vardiyada durdu',sureTam(v.duran_dk));e('Arıza türü',v.ariza_turu);e('Belirti',v.belirti);e('Neden',v.neden);e('Yapılan iş',v.yapilan);e('Değişen parça',v.parca);if(v.parca_tl!=null)e('Parça tutarı',tl(v.parca_tl));e('Yapan',v.yapan)}
