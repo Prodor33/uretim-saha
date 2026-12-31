@@ -48,6 +48,7 @@ details{border-bottom:1px solid var(--line)}summary{padding:12px 2px;cursor:poin
 <header><b>PRODOR</b><a href="./" id="ust">Ana menü</a></header>
 <main id="m"><p class="soft" role="status">Yükleniyor...</p></main>
 <dialog id="dlg"><div id="di"></div><button id="dk" type="button">Kapat</button></dialog>
+<script src="mikrofon.js"></script>
 <script>
 const API='https://czgnzbbpheylzntpbdhd.supabase.co/functions/v1/bakim/',GIRIS='./#bakim',GENEL='GENEL';
 const $=i=>document.getElementById(i),el=(t,x,c)=>{const e=document.createElement(t);if(x!=null)e.textContent=x;if(c)e.className=c;return e};
@@ -219,18 +220,11 @@ function ekler(dizi,degisti,ipucu){
       r.start(1000);b.classList.add('mik','acik-mik');const w=()=>{const s=Math.floor((Date.now()-bas)/1e3);b.textContent=`Kaydı bitir ${Math.floor(s/60)}:${String(s%60).padStart(2,'0')}`;if(s>=600)r?.stop()};w();z=setInterval(w,500)});b.style.marginTop=0;i.append(b);temizlik.push(()=>r?.stop());k.kayitta=()=>r&&b}
   else sec('Ses kaydet','audio/*',{cek:1});
   sec('Dosya seç','image/*,video/*,audio/*,application/pdf,.xlsx,.docx',{multiple:true});goruntu();return k}
-// Konuşulanı yazıya çevirir. Telefon desteklemiyorsa düğme çıkmaz, klavyenin mikrofonu ve "Ses kaydet" kalır
-const Tanima=window.SpeechRecognition||window.webkitSpeechRecognition;let dinleyen=null;
-function mikrofon(t){if(!Tanima)return null;const p=el('span','','bad');p.setAttribute('role','alert');let r=null;const b=tus('Söyleyerek yaz',()=>{if(r){r.stop();return}dinleyen?.stop();p.textContent='';const on=t.value?t.value.replace(/\s*$/,' '):'';r=new Tanima;dinleyen=r;r.lang='tr-TR';r.continuous=true;r.interimResults=true;
-    r.onresult=e=>{let s='';for(const x of e.results){const m=x[0].transcript.trim();if(m)s+=(s?' ':'')+m}t.value=on+(on?s:s.charAt(0).toLocaleUpperCase('tr')+s.slice(1));t.dispatchEvent(new Event('input',{bubbles:true}))};
-    r.onerror=e=>{if(!['no-speech','aborted'].includes(e.error))p.textContent=e.error=='not-allowed'?'Mikrofon izni verilmedi. Telefonun ayarlarından izin verin.':'Yazıya çevrilemedi. Klavyedeki mikrofonu ya da "Ses kaydet" düğmesini kullanın.'};
-    r.onend=()=>{if(dinleyen==r)dinleyen=null;r=null;b.textContent='Söyleyerek yaz';b.classList.remove('acik-mik')};b.textContent='Dinliyor, bitince basın';b.classList.add('acik-mik');try{r.start()}catch{r.onend()}},'mik');temizlik.push(()=>r?.abort());const d=el('div');return ic(d,b,p)}
-
 /* ---- Formlar ---- */
 let no=0;
 const etk=(t,ist)=>{const l=el('label',t+' ','l');if(ist)l.append(el('span','(isteğe bağlı)'));return l};
 function gir(ad,t,o={}){const d=el('div',null,'alan'),e=el(o.uzun?'textarea':'input'),l=etk(t,o.ist);e.name=ad;e.id=l.htmlFor='a'+ ++no;if(o.uzun)e.rows=3;else e.type=o.tip||'text';if(o.sayi){e.type='text';e.inputMode='decimal';e.autocomplete='off'}if(o.oneri){const x=el('datalist');x.id='o'+no;x.append(...[...new Set(o.oneri.filter(Boolean))].slice(0,60).map(v=>{const q=el('option');q.value=v;return q}));e.setAttribute('list',x.id);d.append(x)}
-  e.maxLength=o.uzun?2000:200;if(o.deger!=null)e.value=o.sayi?String(o.deger).replace('.',','):o.deger;ic(d,l,e,o.uzun&&mikrofon(e),o.not&&el('p',o.not,'soft'));return d}
+  e.maxLength=o.uzun?2000:200;if(o.deger!=null)e.value=o.sayi?String(o.deger).replace('.',','):o.deger;ic(d,l,e,o.not&&el('p',o.not,'soft'));return d}
 function secim(ad,t,l,deger,ist){const f=el('fieldset',null,'alan'),g=el('legend',t+' ');if(ist)g.append(el('span','(isteğe bağlı)'));const s=el('div',null,'sec');s.append(...l.map(x=>{const[v,y]=Array.isArray(x)?x:[x,x],a=el('label'),i=el('input');i.type='radio';i.name=ad;i.value=v;i.checked=v===deger;return ic(a,i,el('span',y,'kutu'))}));return ic(f,g,s)}
 function makineSec(deger,t='Makine'){const d=el('div',null,'alan'),l=etk(t),s=el('select');s.name='makine';s.id=l.htmlFor='a'+ ++no;s.append(new Option('Makineyi seçin',''));
   const g=new Map;for(const m of V.makineler)if(!ORT(m))(g.get(m.sorumlu||'Sorumlusu yazılmamış')||g.set(m.sorumlu||'Sorumlusu yazılmamış',[]).get(m.sorumlu||'Sorumlusu yazılmamış')).push(m);
